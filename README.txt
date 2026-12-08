@@ -1,18 +1,25 @@
-НАШ ЧАТ - що це за файли
+НАШ ЧАТ, версія 2.0 (на екрані: «В 2.0»)
 
-Завантажити на GitHub (в корінь репозиторію, всі разом):
-  index.html
-  manifest.webmanifest
-  sw.js
-  icon-192.png
-  icon-512.png
+ПАПКИ В АРХІВІ
+  site/  - файли сайту. Усе з цієї папки завантаж на GitHub (в корінь репозиторію):
+           index.html        сам чат
+           admin.html        адмін-програма для розробника (відкривається за адресою .../admin.html)
+           manifest.webmanifest, sw.js, icon-192.png, icon-512.png
+  sql/   - команди для Supabase (SQL Editor). НЕ завантажувати на GitHub.
+           setup.sql      - версія 1 (профілі, коди, чати, ігри). Якщо вже виконував - пропусти.
+           update-v2.sql  - ОНОВЛЕННЯ до версії 2 (дзвінки, налаштування, адмін). Виконати один раз.
 
-НЕ завантажувати на GitHub:
-  setup.sql - це команди для Supabase (SQL Editor), див. інструкцію в чаті з Claude.
-  README.txt - цей файл.
+ЯК ОНОВИТИ
+  1. Supabase -> SQL Editor: виконай update-v2.sql (блоками, як у повідомленні від Claude).
+  2. GitHub -> репозиторій -> Add file -> Upload files: завантаж усе з папки site/ (старі файли замінються) -> Commit changes.
+  3. Зачекай 1-2 хвилини, закрий чат повністю й відкрий знову. Внизу має бути «В 2.0».
 
-Як створити репозиторій заново (з телефону, у браузері):
-  1. github.com -> + -> New repository -> назва chat -> Public -> Create repository.
-  2. "uploading an existing file" -> вибери п'ять файлів зі списку вище -> Commit changes.
-  3. Settings -> Pages -> Branch: main, папка / (root) -> Save.
-  4. Через 1-2 хвилини посилання: https://ТВІЙ-ЛОГІН.github.io/chat/
+ЯК СТАТИ АДМІНОМ
+  1. Один раз відкрий чат версії 2 під своїм акаунтом (щоб з'явився профіль).
+  2. Supabase -> SQL Editor, підстав своє ім'я латиницею:
+       insert into admins (user_id) select user_id from profiles where username = 'твоє_імя';
+  3. Відкрий https://ТВІЙ-ЛОГІН.github.io/chat/admin.html і увійди тим самим іменем та паролем.
+
+ДЗВІНКИ
+  Працюють лише через Wi-Fi. Android Chrome сам визначає тип мережі. Там, де браузер цього не
+  вміє (iPhone), застосунок питає «Ти на Wi-Fi?». Дзвінок лунає, лише поки чат відкритий.

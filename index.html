@@ -123,7 +123,7 @@
   .friendBtns { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* Вікно гри */
-  #modal { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; }
+  #modal { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; }
   .sheet { width: 100%; max-width: 380px; background: var(--surface); border-radius: 18px; padding: 18px; border: 1px solid var(--line); }
   .sheet h2 { margin: 0 0 2px; font-size: 1.2rem; }
   .sheet .st { color: var(--muted); margin: 0 0 12px; min-height: 1.4em; }
@@ -141,8 +141,48 @@
   .pad button { padding: 12px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 1.2rem; }
   .pad .u { grid-column: 2; } .pad .l { grid-column: 1; grid-row: 2; } .pad .d { grid-column: 2; grid-row: 2; } .pad .r { grid-column: 3; grid-row: 2; }
 
-  #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 30;
+  #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 60;
     background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: .9rem; max-width: 90vw; }
+
+  .banner { margin: 10px max(14px, env(safe-area-inset-left)) 0; padding: 9px 12px; border-radius: 10px; background: #fff1c2; color: #5c4400; font-size: .88rem; }
+  .ver { text-align: center; color: var(--muted); font-size: .72rem; letter-spacing: .06em; padding: 0 0 calc(10px + env(safe-area-inset-bottom)); }
+  #auth .ver { padding: 16px 0 0; }
+  .iconbtn { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 9px; line-height: 1.1; }
+  .tabs button[disabled] { opacity: .5; cursor: default; }
+
+  #callView { position: fixed; inset: 0; z-index: 40; background: #0b1211; color: #fff; display: flex; flex-direction: column; }
+  #remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0b1211; }
+  #localVideo { position: absolute; right: max(12px, env(safe-area-inset-right)); top: calc(12px + env(safe-area-inset-top)); width: 28%; max-width: 130px; aspect-ratio: 3 / 4;
+    object-fit: cover; border-radius: 12px; border: 2px solid rgba(255,255,255,.5); background: #000; transform: scaleX(-1); z-index: 2; }
+  #callView.voice #remoteVideo, #callView.voice #localVideo { opacity: 0; width: 2px; height: 2px; pointer-events: none; }
+  .callInfo { position: relative; z-index: 1; margin: auto; text-align: center; padding: 20px; text-shadow: 0 1px 6px rgba(0,0,0,.6); }
+  .callInfo .avatar { width: 96px; height: 96px; font-size: 2.4rem; margin: 0 auto 14px; }
+  .callInfo .cn { font-size: 1.5rem; font-weight: 700; }
+  .callInfo .cs { margin-top: 4px; opacity: .9; font-variant-numeric: tabular-nums; }
+  #callView.vid.live .callInfo { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: max(14px, env(safe-area-inset-left)); margin: 0; padding: 0; text-align: left; }
+  #callView.vid.live .callInfo .avatar { display: none; }
+  #callView.vid.live .callInfo .cn { font-size: 1.05rem; }
+  .callBtns { position: relative; z-index: 3; margin-top: auto; display: flex; justify-content: center; gap: 18px; padding: 16px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .cbtn { width: 60px; height: 60px; border-radius: 50%; border: 0; background: rgba(255,255,255,.2); color: #fff; font-size: 1.45rem; display: grid; place-items: center; }
+  .cbtn.off { background: #fff; color: #111; }
+  .cbtn.end { background: #e11d48; }
+  .cbtn.ok { background: #16a34a; }
+
+  .gsec { margin: 4px 2px 0; font-size: .75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .grid48 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 6px; background: var(--line); border-radius: 12px; touch-action: none; user-select: none; }
+  .t48 { aspect-ratio: 1; border-radius: 8px; display: grid; place-items: center; font-weight: 800; font-size: 1.45rem; background: var(--bg); }
+  .memgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mc { aspect-ratio: 1; border: 0; border-radius: 10px; background: var(--accent); color: transparent; font-size: 1.9rem; line-height: 1; }
+  .mc.up { background: var(--bg); color: inherit; }
+  .mc.done { background: var(--soft); color: inherit; cursor: default; }
+  .rpad { height: 230px; border-radius: 14px; display: grid; place-items: center; text-align: center; font-weight: 700; font-size: 1.15rem; user-select: none; background: #475569; color: #fff; padding: 12px; width: 100%; border: 0; }
+  .rpad.wait { background: #c2410c; } .rpad.go { background: #16a34a; }
+  .rpsrow { display: flex; gap: 10px; justify-content: center; margin: 6px 0 4px; }
+  .rpsbtn { font-size: 2rem; width: 76px; height: 76px; border-radius: 16px; border: 2px solid var(--line); background: var(--bg); line-height: 1; }
+  .rpsbtn.sel { background: var(--soft); border-color: var(--accent); }
+  .rpsbtn[disabled] { cursor: default; opacity: .75; }
+  .vs { display: flex; justify-content: center; align-items: center; gap: 18px; font-size: 3.2rem; margin: 8px 0; }
+  .vs small { font-size: .8rem; color: var(--muted); display: block; text-align: center; }
 
   @media (max-width: 719px) {
     #side { width: 100%; border-right: 0; }
@@ -177,6 +217,7 @@
       <p class="err" id="authErr" role="alert"></p>
       <button class="primary" id="authBtn" type="submit">Увійти</button>
     </form>
+    <div class="ver"></div>
   </div>
 </section>
 
@@ -187,6 +228,7 @@
         <small><span class="dot" id="dot"></span><span id="status">Підключення…</span></small></div>
       <button class="ghost" id="logout" type="button">Вийти</button>
     </div>
+    <div id="banner" class="banner" hidden></div>
     <div class="sidepad">
       <div class="codebox">
         <div class="lbl">Мій код</div>
@@ -206,6 +248,7 @@
     </div>
     <div id="chatList"></div>
     <button class="gamesBtn" id="gamesBtn" type="button">🎮 Ігри</button>
+    <div class="ver"></div>
   </aside>
 
   <main id="main">
@@ -215,6 +258,8 @@
       <div class="bar">
         <button class="back" id="backChat" type="button" aria-label="Назад">‹</button>
         <div class="title" id="chatTitle"></div>
+        <button class="iconbtn" id="chatCall" type="button" aria-label="Голосовий дзвінок">📞</button>
+        <button class="iconbtn" id="chatVideo" type="button" aria-label="Відеодзвінок">📹</button>
         <button class="ghost" id="chatGame" type="button">🎮 Гра</button>
       </div>
       <button id="gameChip" type="button" hidden></button>
@@ -233,22 +278,17 @@
         <button class="back" id="backGames" type="button" aria-label="Назад">‹</button>
         <div class="title">Ігри</div>
       </div>
-      <div id="gamesBody">
-        <div class="gcard">
-          <h3>Хрестики-нулики</h3>
-          <p>Грай з другом просто в вашому чаті. Ходи видно одразу в обох.</p>
-          <div class="friendBtns" id="tttFriends"></div>
-        </div>
-        <div class="gcard">
-          <h3>Змійка</h3>
-          <p>Гра для себе. Керуй свайпами або кнопками й збирай якомога більше.</p>
-          <button class="small" id="playSnake" type="button">Грати</button>
-        </div>
-      </div>
+      <div id="gamesBody"></div>
     </section>
   </main>
 </div>
 
+<div id="callView" hidden>
+  <video id="remoteVideo" autoplay playsinline></video>
+  <video id="localVideo" autoplay playsinline muted></video>
+  <div class="callInfo"><div class="avatar" id="callAvatar"></div><div class="cn" id="callName"></div><div class="cs" id="callStatus"></div></div>
+  <div class="callBtns" id="callBtns"></div>
+</div>
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
 <div id="toast" role="status" hidden></div>
 
@@ -262,6 +302,8 @@
   var SUPABASE_KEY = "sb_publishable_qAaoDxwyOiET2Yi4S7zvJQ_pwx8thYI";
   var EMAIL_DOMAIN = "friends-chat.app";
   var POLL_MS = 5000;
+  var APP_VERSION = "2.0";   // показується внизу екрана як «В 2.0»
+  var ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
 
   var $ = function (s) { return document.querySelector(s); };
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -274,7 +316,8 @@
   var messages = [], seen = new Set();
   var game = null;          // остання гра відкритого чату
   var unread = new Set();
-  var channel = null, pollTimer = null, startedFor = null, renderQueued = false, loadToken = 0;
+  var channel = null, pollTimer = null, startedFor = null, renderQueued = false, loadToken = 0, pollN = 0;
+  var rps = null;           // остання гра «камінь-ножиці-папір» відкритого чату
 
   /* ---------- Допоміжне ---------- */
   function toast(msg) {
@@ -359,7 +402,7 @@
     $("#gamesBtn").classList.toggle("active", v === "games");
     renderChatList();
   }
-  function goHome() { activeId = null; game = null; showView("none"); }
+  function goHome() { activeId = null; game = null; rps = null; showView("none"); }
   $("#backChat").onclick = goHome;
   $("#backGames").onclick = goHome;
   $("#gamesBtn").onclick = function () { activeId = null; renderGames(); showView("games"); };
@@ -390,7 +433,13 @@
   }
   async function loadProfile() {
     var r = await sb.rpc("ensure_profile");
-    if (r.error) { setupProblem(true, "База ще не налаштована (" + errText(r.error) + "). Виконай SQL-блоки з інструкції."); return false; }
+    if (r.error) {
+      if (errText(r.error).indexOf("registration_closed") > -1) {
+        toast("Реєстрація зараз закрита."); await sb.auth.signOut(); return false;
+      }
+      setupProblem(true, "База ще не налаштована (" + errText(r.error) + "). Виконай SQL-блоки з інструкції.");
+      return false;
+    }
     var p = r.data;
     me.code = p.code; $("#myCode").textContent = p.code; setupProblem(false);
     return true;
@@ -444,7 +493,7 @@
     var c = chatById(id); if (!c) return;
     var token = ++loadToken;
     activeId = id; unread.delete(id);
-    messages = []; seen = new Set(); game = null;
+    messages = []; seen = new Set(); game = null; rps = null;
     $("#chatTitle").textContent = c.otherName;
     $("#feed").textContent = ""; $("#gameChip").hidden = true;
     showView("chat");
@@ -535,13 +584,21 @@
     return g.turn === mySym(g) ? { text: "Твій хід (" + mySym(g) + ")", win: false } : { text: "Хід суперника: " + other, win: false };
   }
   async function loadGame(chatId, token) {
-    var r = await sb.from("games").select("*").eq("chat_id", chatId).order("id", { ascending: false }).limit(1);
+    var r = await sb.from("games").select("*").eq("chat_id", chatId).order("id", { ascending: false }).limit(30);
     if (token != null && token !== loadToken) return;
     if (r.error || chatId !== activeId) return;
-    setGame(r.data && r.data[0] ? r.data[0] : null);
+    var t = null, p = null;
+    (r.data || []).forEach(function (g) { if (g.kind === "rps") { if (!p) p = g; } else if (!t) t = g; });
+    setGame(t, "ttt"); setGame(p, "rps");
   }
-  function setGame(g) {
-    if (g && game && g.id === game.id && g.board === game.board && g.winner === game.winner && g.turn === game.turn) return;
+  function sameGame(a, b) {
+    if (!a && !b) return true;
+    return !!(a && b && a.id === b.id && a.board === b.board && a.winner === b.winner && a.turn === b.turn);
+  }
+  function setGame(g, kind) {
+    kind = kind || (g && g.kind) || "ttt";
+    if (kind === "rps") { if (sameGame(g, rps)) return; rps = g; if (modalMode === "rps") renderRPS(); return; }
+    if (sameGame(g, game)) return;
     game = g; renderChip(); if (modalMode === "ttt") renderTTT();
   }
   function renderChip() {
@@ -554,11 +611,31 @@
     chip.hidden = false;
   }
   $("#gameChip").onclick = function () { openTTT(); };
-  $("#chatGame").onclick = function () { openTTT(); };
+  $("#chatGame").onclick = function () { openGamePicker(); };
 
-  var modalMode = null;
-  function openModal(mode) { modalMode = mode; $("#modal").hidden = false; }
-  function closeModal() { modalMode = null; $("#modal").hidden = true; $("#sheet").textContent = ""; stopSnake(); }
+  var modalMode = null, modalCleanup = null, modalCancel = null;
+  function openModal(mode) {
+    if (modalCleanup) { modalCleanup(); modalCleanup = null; }
+    modalMode = mode; $("#modal").hidden = false;
+  }
+  function closeModal() {
+    modalMode = null; $("#modal").hidden = true; $("#sheet").textContent = "";
+    if (modalCleanup) { modalCleanup(); modalCleanup = null; }
+    if (modalCancel) { var f = modalCancel; modalCancel = null; f(); }
+  }
+  function openGamePicker() {
+    var c = chatById(activeId); if (!c) return;
+    openModal("pick");
+    var sheet = $("#sheet"); sheet.textContent = "";
+    sheet.appendChild(el("h2", null, "Гра з " + c.otherName));
+    sheet.appendChild(el("p", "st", "Обери гру. Другу прийде її стан, і він зможе грати одразу."));
+    var act = el("div", "actions"); act.style.flexDirection = "column";
+    [["Хрестики-нулики", openTTT], ["Камінь-ножиці-папір", openRPS]].forEach(function (g) {
+      var b = el("button", null, g[0]); b.type = "button"; b.onclick = g[1]; act.appendChild(b);
+    });
+    var close = el("button", null, "Закрити"); close.type = "button"; close.onclick = closeModal; act.appendChild(close);
+    sheet.appendChild(act);
+  }
   $("#modal").addEventListener("click", function (e) { if (e.target === $("#modal")) closeModal(); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#modal").hidden) closeModal(); });
 
@@ -616,16 +693,36 @@
   }
 
   /* ---------- Список ігор ---------- */
+  var FRIEND_GAMES = [
+    { name: "Хрестики-нулики", desc: "Класика вдвох. Ходи видно в обох одразу.", open: openTTT },
+    { name: "Камінь-ножиці-папір", desc: "Обидва обирають хід, потім видно результат.", open: openRPS }
+  ];
+  var SOLO_GAMES = [
+    { name: "Змійка", desc: "Керуй свайпами або кнопками й збирай якомога більше.", open: openSnake },
+    { name: "2048", desc: "Зсувай плитки й об’єднуй однакові числа.", open: open2048 },
+    { name: "Пам’ять", desc: "Знайди всі пари за мінімум ходів.", open: openMemory },
+    { name: "Реакція", desc: "Перевір, як швидко ти натискаєш.", open: openReaction }
+  ];
   function renderGames() {
-    var box = $("#tttFriends"); box.textContent = "";
-    if (!chats.length) { box.appendChild(el("span", "hint", "Спершу додай друга за кодом.")); return; }
-    chats.forEach(function (c) {
-      var b = el("button", "small alt", c.otherName); b.type = "button";
-      b.onclick = async function () { await openChat(c.id); openTTT(); };
-      box.appendChild(b);
+    var box = $("#gamesBody"); box.textContent = "";
+    box.appendChild(el("div", "gsec", "З другом"));
+    FRIEND_GAMES.forEach(function (g) {
+      var card = el("div", "gcard"); card.appendChild(el("h3", null, g.name)); card.appendChild(el("p", null, g.desc));
+      var row = el("div", "friendBtns");
+      if (!chats.length) row.appendChild(el("span", "hint", "Спершу додай друга за кодом."));
+      chats.forEach(function (c) {
+        var b = el("button", "small alt", c.otherName); b.type = "button";
+        b.onclick = async function () { await openChat(c.id); g.open(); };
+        row.appendChild(b);
+      });
+      card.appendChild(row); box.appendChild(card);
+    });
+    box.appendChild(el("div", "gsec", "Для себе"));
+    SOLO_GAMES.forEach(function (g) {
+      var card = el("div", "gcard"); card.appendChild(el("h3", null, g.name)); card.appendChild(el("p", null, g.desc));
+      var b = el("button", "small", "Грати"); b.type = "button"; b.onclick = g.open; card.appendChild(b); box.appendChild(card);
     });
   }
-  $("#playSnake").onclick = openSnake;
 
   /* ---------- Змійка ---------- */
   var snake = null;
@@ -634,7 +731,7 @@
   function bestSet(v) { try { localStorage.setItem("snakeBest", String(v)); } catch (e) {} }
 
   function openSnake() {
-    openModal("snake");
+    openModal("snake"); modalCleanup = stopSnake;
     var sheet = $("#sheet"); sheet.textContent = "";
     sheet.appendChild(el("h2", null, "Змійка"));
     var st = el("p", "st"); sheet.appendChild(st);
@@ -703,6 +800,542 @@
     s.timer = setInterval(tick, 140);
   }
 
+  /* ---------- Налаштування від адміна ---------- */
+  var settings = { calls_enabled: true, registration_open: true, announcement: "" };
+  async function loadSettings() {
+    var r = await sb.from("app_settings").select("key,value");
+    if (r.error || !r.data) return;
+    r.data.forEach(function (row) { settings[row.key] = row.value; });
+    applySettings();
+  }
+  function applySettings() {
+    var a = String(settings.announcement || "").trim();
+    $("#banner").hidden = !a; $("#banner").textContent = a;
+    var calls = settings.calls_enabled !== false;
+    $("#chatCall").hidden = !calls; $("#chatVideo").hidden = !calls;
+    var closed = settings.registration_open === false;
+    $("#tab-signup").disabled = closed;
+    $("#tab-signup").textContent = closed ? "Реєстрація закрита" : "Реєстрація";
+    if (closed && authMode === "signup") setAuthMode("login");
+  }
+
+  /* ---------- Дзвінки (лише через Wi-Fi) ---------- */
+  var call = null, lastSignalId = 0, seenSignals = new Set(), sigChain = Promise.resolve();
+  var signalTimer = null, ringTimer = null, wifiOkAt = 0, audioCtx = null, netWatch = false;
+
+  function netType() {
+    var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+    var t = c && c.type;
+    if (t === "wifi" || t === "ethernet") return "ok";
+    if (t === "cellular" || t === "wimax" || t === "bluetooth" || t === "none") return "bad";
+    return "unknown";   // iPhone та деякі браузери не повідомляють тип мережі
+  }
+  function askWifi() {
+    return new Promise(function (resolve) {
+      openModal("confirm");
+      modalCancel = function () { resolve(false); };
+      var sheet = $("#sheet"); sheet.textContent = "";
+      sheet.appendChild(el("h2", null, "Ти на Wi-Fi?"));
+      sheet.appendChild(el("p", "st", "Цей браузер не показує тип мережі. Дзвінки працюють лише через Wi-Fi."));
+      var act = el("div", "actions");
+      var no = el("button", null, "Ні"), yes = el("button", "go", "Так, на Wi-Fi");
+      no.type = "button"; yes.type = "button";
+      no.onclick = function () { closeModal(); };
+      yes.onclick = function () { modalCancel = null; closeModal(); resolve(true); };
+      act.appendChild(no); act.appendChild(yes); sheet.appendChild(act);
+    });
+  }
+  async function ensureWifi() {
+    var t = netType();
+    if (t === "ok") return true;
+    if (t === "bad") { toast("Дзвінки лише через Wi-Fi. Підключись до Wi-Fi і спробуй ще раз."); return false; }
+    if (Date.now() - wifiOkAt < 10 * 60 * 1000) return true;
+    var yes = await askWifi();
+    if (yes) wifiOkAt = Date.now(); else toast("Дзвінки лише через Wi-Fi.");
+    return yes;
+  }
+
+  function sendSignal(chatId, kind, payload) {
+    sigChain = sigChain.then(function () {
+      return sb.from("signals").insert({ chat_id: chatId, kind: kind, payload: payload || null });
+    }).then(function (r) { if (r && r.error) console.error(r.error); }, function (e) { console.error(e); });
+    return sigChain;
+  }
+  async function initSignals() {
+    var r = await sb.from("signals").select("id").order("id", { ascending: false }).limit(1);
+    lastSignalId = r.data && r.data[0] ? r.data[0].id : 0;
+    setSignalPolling(false);
+    var nc = navigator.connection;
+    if (nc && nc.addEventListener && !netWatch) {
+      netWatch = true;
+      nc.addEventListener("change", function () {
+        if (call && call.state !== "ringing" && netType() === "bad") endCall("Wi-Fi відключено. Дзвінок завершено.", true);
+      });
+    }
+  }
+  function setSignalPolling(fast) {
+    clearInterval(signalTimer);
+    signalTimer = setInterval(pollSignals, fast ? 1200 : POLL_MS);
+  }
+  async function pollSignals() {
+    if (!me) return;
+    var r = await sb.from("signals").select("id,chat_id,from_user,kind,payload,created_at")
+      .gt("id", lastSignalId).order("id", { ascending: true }).limit(100);
+    if (r.error || !r.data) return;
+    r.data.forEach(handleSignal);
+  }
+  function handleSignal(s) {
+    if (!s || !me || seenSignals.has(s.id)) return;
+    seenSignals.add(s.id);
+    if (s.id > lastSignalId) lastSignalId = s.id;
+    if (s.from_user === me.id) return;
+    var p = s.payload || {};
+    if (s.kind === "invite") return onInvite(s, p);
+    if (!call || call.chatId !== s.chat_id) return;
+    var nm = call.name;
+    if (s.kind === "cancel") return endCall("Дзвінок скасовано", false);
+    if (s.kind === "hangup") return endCall(nm + " завершив(-ла) дзвінок", false);
+    if (s.kind === "decline") {
+      return endCall(p.reason === "no_wifi" ? nm + " не на Wi-Fi" : p.reason === "busy" ? "Лінія зайнята" :
+        p.reason === "off" ? "Дзвінки вимкнені" : "Дзвінок відхилено", false);
+    }
+    var run = null;
+    if (s.kind === "accept" && call.role === "caller" && call.state === "calling") run = beginOffer;
+    else if (s.kind === "offer" && call.role === "callee") run = function () { return onOffer(p); };
+    else if (s.kind === "answer" && call.role === "caller") run = function () { return onAnswer(p); };
+    else if (s.kind === "ice") { onIce(p); return; }
+    if (run) Promise.resolve().then(run).catch(function (e) { console.error(e); endCall("Не вдалося з’єднатись", true); });
+  }
+
+  function newCall(c, video, role) {
+    return { chatId: c.id, otherId: c.otherId, name: c.otherName, video: video, role: role, state: "",
+      pc: null, local: null, remote: null, pending: [], remoteSet: false, timer: null, tick: null, since: 0, muted: false, camOff: false };
+  }
+  function onInvite(s, p) {
+    if (settings.calls_enabled === false) { sendSignal(s.chat_id, "decline", { reason: "off" }); return; }
+    if (Date.now() - new Date(s.created_at).getTime() > 60000) return;
+    var c = chatById(s.chat_id);
+    if (!c) { loadChats().then(function () { if (chatById(s.chat_id)) onInvite(s, p); }); return; }
+    if (call) { sendSignal(s.chat_id, "decline", { reason: "busy" }); return; }
+    call = newCall(c, !!p.video, "callee"); call.state = "ringing";
+    showCall(); startRing(); setSignalPolling(true);
+    call.timer = setTimeout(function () {
+      if (call && call.state === "ringing") { sendSignal(call.chatId, "decline", { reason: "timeout" }); endCall("Пропущений дзвінок від " + call.name, false); }
+    }, 45000);
+  }
+  function getMedia(video) {
+    return navigator.mediaDevices.getUserMedia({
+      audio: { echoCancellation: true, noiseSuppression: true },
+      video: video ? { facingMode: "user", width: { ideal: 640 } } : false
+    });
+  }
+  function mediaError(e) {
+    var n = e && e.name;
+    if (n === "NotAllowedError" || n === "SecurityError") return "Немає дозволу на мікрофон або камеру. Дозволь їх у налаштуваннях браузера.";
+    if (n === "NotFoundError" || n === "OverconstrainedError") return "Мікрофон або камеру не знайдено.";
+    return "Не вдалося увімкнути мікрофон або камеру.";
+  }
+
+  async function startCall(video) {
+    var c = chatById(activeId);
+    if (!c || call) return;
+    if (settings.calls_enabled === false) { toast("Дзвінки зараз вимкнені."); return; }
+    if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast("Цей браузер не підтримує дзвінки."); return; }
+    if (!(await ensureWifi())) return;
+    if (call) return;
+    var mine = newCall(c, video, "caller"); mine.state = "calling"; call = mine;
+    showCall();
+    var stream;
+    try { stream = await getMedia(video); }
+    catch (e) { if (call === mine) endCall(mediaError(e), false); return; }
+    if (call !== mine) { stopStream(stream); return; }
+    mine.local = stream;
+    attachLocal();
+    await sb.from("signals").delete().eq("chat_id", c.id).eq("from_user", me.id);
+    if (!call) return;
+    setSignalPolling(true);
+    await sendSignal(c.id, "invite", { video: video });
+    if (!call) return;
+    call.timer = setTimeout(function () {
+      if (call && call.state === "calling") endCall("Не відповідає", true);
+    }, 45000);
+  }
+  async function acceptCall() {
+    if (!call || call.state !== "ringing") return;
+    var mine = call;
+    stopRing(); clearTimeout(mine.timer);
+    mine.state = "connecting"; renderCall();
+    if (!(await ensureWifi())) { if (call === mine) { sendSignal(mine.chatId, "decline", { reason: "no_wifi" }); endCall("", false); } return; }
+    if (call !== mine) return;
+    try { mine.local = await getMedia(mine.video); }
+    catch (e) { if (call === mine) { sendSignal(mine.chatId, "decline", { reason: "media" }); endCall(mediaError(e), false); } return; }
+    if (call !== mine) { stopStream(mine.local); return; }
+    attachLocal(); renderCall();
+    await sendSignal(mine.chatId, "accept");
+    mine.timer = setTimeout(function () { if (call === mine && mine.state !== "active") endCall("Не вдалося з’єднатись", true); }, 30000);
+  }
+  function declineCall() { if (call && call.state === "ringing") { sendSignal(call.chatId, "decline", { reason: "user" }); endCall("", false); } }
+  function hangUp() { if (call) endCall("", true); }
+
+  function makePC() {
+    var pc = new RTCPeerConnection({ iceServers: ICE });
+    call.pc = pc;
+    call.local.getTracks().forEach(function (t) { pc.addTrack(t, call.local); });
+    pc.onicecandidate = function (e) { if (e.candidate && call && call.pc === pc) sendSignal(call.chatId, "ice", { candidate: e.candidate.toJSON() }); };
+    pc.ontrack = function (e) {
+      if (!call || call.pc !== pc) return;
+      call.remote = e.streams && e.streams[0] ? e.streams[0] : (call.remote || new MediaStream());
+      if (!(e.streams && e.streams[0])) call.remote.addTrack(e.track);
+      attachRemote();
+    };
+    pc.onconnectionstatechange = function () {
+      if (!call || call.pc !== pc) return;
+      if (pc.connectionState === "connected" && call.state !== "active") {
+        call.state = "active"; call.since = Date.now(); clearTimeout(call.timer); renderCall(); startTick();
+      }
+      if (pc.connectionState === "failed") endCall("З’єднання не вдалося. Спробуй ще раз.", true);
+    };
+    return pc;
+  }
+  async function beginOffer() {
+    var mine = call;
+    mine.state = "connecting"; clearTimeout(mine.timer); renderCall();
+    var pc = makePC();
+    var offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    sendSignal(mine.chatId, "offer", { type: pc.localDescription.type, sdp: pc.localDescription.sdp });
+    mine.timer = setTimeout(function () { if (call === mine && mine.state !== "active") endCall("Не вдалося з’єднатись", true); }, 30000);
+  }
+  async function onOffer(p) {
+    if (!call.pc) makePC();
+    await call.pc.setRemoteDescription({ type: p.type, sdp: p.sdp });
+    call.remoteSet = true; flushIce();
+    var ans = await call.pc.createAnswer();
+    await call.pc.setLocalDescription(ans);
+    sendSignal(call.chatId, "answer", { type: call.pc.localDescription.type, sdp: call.pc.localDescription.sdp });
+  }
+  async function onAnswer(p) {
+    await call.pc.setRemoteDescription({ type: p.type, sdp: p.sdp });
+    call.remoteSet = true; flushIce();
+  }
+  function onIce(p) {
+    if (!p.candidate) return;
+    if (call.remoteSet && call.pc) call.pc.addIceCandidate(p.candidate).catch(function () {});
+    else call.pending.push(p.candidate);
+  }
+  function flushIce() {
+    var q = call.pending; call.pending = [];
+    q.forEach(function (c) { call.pc.addIceCandidate(c).catch(function () {}); });
+  }
+  function stopStream(s) { if (s) s.getTracks().forEach(function (t) { t.stop(); }); }
+
+  function endCall(msg, notify) {
+    if (!call) return;
+    var c = call; call = null;
+    clearTimeout(c.timer); clearInterval(c.tick); stopRing();
+    if (notify) sendSignal(c.chatId, c.state === "calling" ? "cancel" : c.state === "ringing" ? "decline" : "hangup", {});
+    stopStream(c.local);
+    if (c.pc) { try { c.pc.close(); } catch (e) {} }
+    $("#remoteVideo").srcObject = null; $("#localVideo").srcObject = null;
+    $("#callView").hidden = true;
+    setSignalPolling(false);
+    if (msg) toast(msg);
+    var chatId = c.chatId;
+    setTimeout(function () { if (me) sb.from("signals").delete().eq("chat_id", chatId).eq("from_user", me.id).then(function () {}); }, 20000);
+  }
+
+  function attachLocal() {
+    if (!call || !call.local) return;
+    var v = $("#localVideo"); v.srcObject = call.local; v.play().catch(function () {});
+  }
+  function attachRemote() {
+    if (!call || !call.remote) return;
+    var v = $("#remoteVideo"); v.srcObject = call.remote; v.play().catch(function () {});
+  }
+  function showCall() { $("#callView").hidden = false; renderCall(); }
+  function fmtDur(ms) { var s = Math.floor(ms / 1000); return pad(Math.floor(s / 60)) + ":" + pad(s % 60); }
+  function startTick() {
+    var mine = call;
+    clearInterval(mine.tick);
+    mine.tick = setInterval(function () { if (call === mine) renderCallStatus(); }, 1000);
+  }
+  function callStatusText() {
+    if (!call) return "";
+    var kind = call.video ? "відеодзвінок" : "голосовий дзвінок";
+    if (call.state === "ringing") return "Вхідний " + kind;
+    if (call.state === "calling") return "Дзвонимо…";
+    if (call.state === "connecting") return "З’єднання…";
+    return fmtDur(Date.now() - call.since);
+  }
+  function renderCallStatus() { $("#callStatus").textContent = callStatusText(); }
+  function cbtn(cls, text, label, fn) {
+    var b = el("button", "cbtn " + cls, text); b.type = "button"; b.setAttribute("aria-label", label); b.onclick = fn; return b;
+  }
+  function renderCall() {
+    if (!call) return;
+    var v = $("#callView");
+    v.classList.toggle("voice", !call.video);
+    v.classList.toggle("vid", !!call.video);
+    v.classList.toggle("live", call.state === "active");
+    var av = $("#callAvatar"); av.textContent = call.name.charAt(0).toUpperCase(); av.style.setProperty("--h", hue(call.name));
+    $("#callName").textContent = call.name;
+    renderCallStatus();
+    var box = $("#callBtns"); box.textContent = "";
+    if (call.state === "ringing") {
+      box.appendChild(cbtn("end", "✕", "Відхилити", declineCall));
+      box.appendChild(cbtn("ok", "✓", "Прийняти", acceptCall));
+    } else {
+      if (call.state === "active" || call.local) {
+        box.appendChild(cbtn(call.muted ? "off" : "", call.muted ? "🔇" : "🎤", "Мікрофон", function () {
+          call.muted = !call.muted;
+          if (call.local) call.local.getAudioTracks().forEach(function (t) { t.enabled = !call.muted; });
+          renderCall();
+        }));
+        if (call.video) box.appendChild(cbtn(call.camOff ? "off" : "", "📷", "Камера", function () {
+          call.camOff = !call.camOff;
+          if (call.local) call.local.getVideoTracks().forEach(function (t) { t.enabled = !call.camOff; });
+          renderCall();
+        }));
+      }
+      box.appendChild(cbtn("end", "✕", "Завершити", hangUp));
+    }
+  }
+  function startRing() {
+    stopRing();
+    var beep = function () {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = 520; g.gain.value = 0.08; o.connect(g); g.connect(audioCtx.destination);
+        o.start(); setTimeout(function () { try { o.stop(); } catch (e) {} }, 350);
+      } catch (e) {}
+      try { if (navigator.vibrate) navigator.vibrate([300, 150, 300]); } catch (e) {}
+    };
+    beep(); ringTimer = setInterval(beep, 1800);
+  }
+  function stopRing() { clearInterval(ringTimer); ringTimer = null; try { if (navigator.vibrate) navigator.vibrate(0); } catch (e) {} }
+  document.addEventListener("pointerdown", function () {
+    try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch (e) {}
+  }, { once: true });
+  $("#chatCall").onclick = function () { startCall(false); };
+  $("#chatVideo").onclick = function () { startCall(true); };
+
+  /* ---------- Камінь-ножиці-папір ---------- */
+  var RPS_EMO = { R: "✊", P: "✋", S: "✌️" };
+  var RPS_NAME = { R: "Камінь", P: "Папір", S: "Ножиці" };
+  function rpsIdx(g) { return g.x_user === me.id ? 0 : 1; }
+  function rpsWinner(b) {
+    if (b[0] === b[1]) return "D";
+    return ({ RS: 1, SP: 1, PR: 1 })[b[0] + b[1]] ? "X" : "O";
+  }
+  function openRPS() { openModal("rps"); renderRPS(); }
+  function renderRPS() {
+    var sheet = $("#sheet"), c = chatById(activeId); if (!c) return;
+    sheet.textContent = "";
+    sheet.appendChild(el("h2", null, "Камінь-ножиці-папір"));
+    var g = rps, i = g ? rpsIdx(g) : 0;
+    var mine = g ? g.board[i] : "-", theirs = g ? g.board[1 - i] : "-";
+    var text, win = false;
+    if (!g) text = "Почни гру з " + c.otherName + ".";
+    else if (g.winner === "D") text = "Нічия.";
+    else if (g.winner) { win = g.winner === (i === 0 ? "X" : "O"); text = win ? "Ти виграв! 🎉" : "Виграв " + c.otherName + "."; }
+    else if (mine === "-") text = "Обери свій хід.";
+    else text = c.otherName + " ще вибирає…";
+    sheet.appendChild(el("p", "st" + (win ? " win" : ""), text));
+    if (g && g.winner) {
+      var vs = el("div", "vs");
+      [[mine, "Ти"], [theirs, c.otherName]].forEach(function (x) {
+        var d = el("div"); d.appendChild(el("div", null, RPS_EMO[x[0]] || "?")); d.appendChild(el("small", null, x[1])); vs.appendChild(d);
+      });
+      sheet.appendChild(vs);
+    } else if (g) {
+      var row = el("div", "rpsrow");
+      ["R", "P", "S"].forEach(function (ch) {
+        var b = el("button", "rpsbtn" + (mine === ch ? " sel" : ""), RPS_EMO[ch]); b.type = "button";
+        b.setAttribute("aria-label", RPS_NAME[ch]); b.disabled = mine !== "-";
+        b.onclick = function () { rpsPick(ch); }; row.appendChild(b);
+      });
+      sheet.appendChild(row);
+    }
+    var act = el("div", "actions");
+    var close = el("button", null, "Закрити"); close.type = "button"; close.onclick = closeModal; act.appendChild(close);
+    if (!g || g.winner) {
+      var nw = el("button", "go", g ? "Ще раунд" : "Почати"); nw.type = "button"; nw.onclick = newRps; act.appendChild(nw);
+    }
+    sheet.appendChild(act);
+  }
+  async function newRps() {
+    var c = chatById(activeId); if (!c) return;
+    var r = await sb.from("games").insert({ chat_id: c.id, kind: "rps", x_user: me.id, o_user: c.otherId, board: "--" }).select().single();
+    if (r.error) { toast("Гру не створено: " + errText(r.error)); return; }
+    setGame(r.data, "rps");
+  }
+  async function rpsPick(ch) {
+    var g = rps; if (!g || g.winner) return;
+    var i = rpsIdx(g); if (g.board[i] !== "-") return;
+    var arr = g.board.split(""); arr[i] = ch; var nb = arr.join("");
+    var patch = { board: nb, winner: nb.indexOf("-") < 0 ? rpsWinner(nb) : null };
+    rps = Object.assign({}, g, patch); renderRPS();
+    var r = await sb.from("games").update(patch).eq("id", g.id).eq("board", g.board).select().single();
+    if (r.error || !r.data) { rps = g; await loadGame(activeId); renderRPS(); toast("Хід не збережено. Спробуй ще раз."); return; }
+    setGame(r.data, "rps");
+  }
+
+  /* ---------- 2048 ---------- */
+  var g48 = null;
+  var C48 = { 2: "#eee4da", 4: "#ede0c8", 8: "#f2b179", 16: "#f59563", 32: "#f67c5f", 64: "#f65e3b", 128: "#edcf72", 256: "#edcc61", 512: "#edc850", 1024: "#edc53f", 2048: "#edc22e" };
+  function best(key) { try { return +localStorage.getItem(key) || 0; } catch (e) { return 0; } }
+  function setBest(key, v) { try { localStorage.setItem(key, String(v)); } catch (e) {} }
+  function open2048() {
+    openModal("g2048");
+    var sheet = $("#sheet"); sheet.textContent = "";
+    sheet.appendChild(el("h2", null, "2048"));
+    var st = el("p", "st"); st.id = "st48"; sheet.appendChild(st);
+    var grid = el("div", "grid48"); grid.id = "grid48"; sheet.appendChild(grid);
+    var act = el("div", "actions");
+    var close = el("button", null, "Закрити"); close.type = "button"; close.onclick = closeModal;
+    var again = el("button", "go", "Спочатку"); again.type = "button"; again.onclick = new48;
+    act.appendChild(close); act.appendChild(again); sheet.appendChild(act);
+    var sx = 0, sy = 0;
+    grid.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    grid.addEventListener("touchend", function (e) {
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+      move48(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 1 : 0) : (dy > 0 ? 3 : 2));
+    }, { passive: true });
+    var key = function (e) {
+      var d = { ArrowLeft: 0, ArrowRight: 1, ArrowUp: 2, ArrowDown: 3, a: 0, d: 1, w: 2, s: 3 }[e.key];
+      if (d != null) { e.preventDefault(); move48(d); }
+    };
+    document.addEventListener("keydown", key);
+    modalCleanup = function () { document.removeEventListener("keydown", key); g48 = null; };
+    new48();
+  }
+  function new48() { g48 = { b: new Array(16).fill(0), score: 0, over: false }; addTile(); addTile(); draw48(); }
+  function addTile() {
+    var empty = []; g48.b.forEach(function (v, i) { if (!v) empty.push(i); });
+    if (!empty.length) return;
+    g48.b[empty[Math.floor(Math.random() * empty.length)]] = Math.random() < 0.9 ? 2 : 4;
+  }
+  function slideLine(line) {
+    var a = line.filter(Boolean), gained = 0;
+    for (var i = 0; i < a.length - 1; i++) if (a[i] === a[i + 1]) { a[i] *= 2; gained += a[i]; a.splice(i + 1, 1); }
+    while (a.length < 4) a.push(0);
+    return { line: a, gained: gained };
+  }
+  function move48(dir) {
+    if (!g48 || g48.over) return;
+    var b = g48.b, moved = false, gained = 0;
+    for (var k = 0; k < 4; k++) {
+      var idx = [0, 1, 2, 3].map(function (j) { return dir < 2 ? k * 4 + j : j * 4 + k; });
+      if (dir % 2 === 1) idx.reverse();
+      var res = slideLine(idx.map(function (i) { return b[i]; }));
+      res.line.forEach(function (v, j) { if (b[idx[j]] !== v) moved = true; b[idx[j]] = v; });
+      gained += res.gained;
+    }
+    if (!moved) return;
+    g48.score += gained; addTile();
+    var full = b.every(Boolean), can = false;
+    for (var i = 0; i < 16 && !can; i++) {
+      if (!b[i]) can = true;
+      else if ((i % 4 < 3 && b[i] === b[i + 1]) || (i < 12 && b[i] === b[i + 4])) can = true;
+    }
+    if (full && !can) g48.over = true;
+    if (g48.score > best("best2048")) setBest("best2048", g48.score);
+    draw48();
+  }
+  function draw48() {
+    var grid = $("#grid48"); if (!grid || !g48) return;
+    grid.textContent = "";
+    g48.b.forEach(function (v) {
+      var t = el("div", "t48", v ? String(v) : "");
+      if (v) { t.style.background = C48[v] || "#3c3a32"; t.style.color = v <= 4 ? "#4a3f33" : "#fff"; if (v >= 1024) t.style.fontSize = "1.1rem"; }
+      grid.appendChild(t);
+    });
+    $("#st48").textContent = (g48.over ? "Кінець гри. " : "") + "Рахунок: " + g48.score + " · Рекорд: " + Math.max(best("best2048"), g48.score);
+  }
+
+  /* ---------- Пам’ять ---------- */
+  var EMO = ["🍎", "🚗", "🐱", "⚽", "🌟", "🎈", "🍕", "🐟"];
+  function openMemory() {
+    openModal("memory");
+    var sheet = $("#sheet"); sheet.textContent = "";
+    sheet.appendChild(el("h2", null, "Пам’ять"));
+    var st = el("p", "st"); sheet.appendChild(st);
+    var grid = el("div", "memgrid"); sheet.appendChild(grid);
+    var act = el("div", "actions");
+    var close = el("button", null, "Закрити"); close.type = "button"; close.onclick = closeModal;
+    var again = el("button", "go", "Спочатку"); again.type = "button"; again.onclick = deal;
+    act.appendChild(close); act.appendChild(again); sheet.appendChild(act);
+    var timer = null;
+    modalCleanup = function () { clearTimeout(timer); };
+    var deck, faces, up, done, moves, lock;
+    function label() {
+      var bestM = best("bestMem");
+      st.textContent = done === 16 ? "Усі пари знайдено за " + moves + " ходів!" : "Ходів: " + moves + (bestM ? " · Рекорд: " + bestM : "");
+      st.className = "st" + (done === 16 ? " win" : "");
+    }
+    function draw() {
+      grid.textContent = "";
+      faces.forEach(function (e, i) {
+        var isUp = up.indexOf(i) > -1, isDone = deck[i] === null;
+        var b = el("button", "mc" + (isUp ? " up" : "") + (isDone ? " done" : ""), isUp || isDone ? e : "?");
+        b.type = "button"; b.setAttribute("aria-label", "Картка " + (i + 1));
+        b.onclick = function () { flip(i); }; grid.appendChild(b);
+      });
+    }
+    function deal() {
+      clearTimeout(timer);
+      faces = EMO.concat(EMO).sort(function () { return Math.random() - 0.5; });
+      deck = faces.slice(); up = []; done = 0; moves = 0; lock = false; draw(); label();
+    }
+    function flip(i) {
+      if (lock || deck[i] === null || up.indexOf(i) > -1) return;
+      up.push(i);
+      if (up.length === 2) {
+        moves++;
+        if (faces[up[0]] === faces[up[1]]) {
+          deck[up[0]] = null; deck[up[1]] = null; up = []; done += 2;
+          if (done === 16 && (!best("bestMem") || moves < best("bestMem"))) setBest("bestMem", moves);
+        } else {
+          lock = true; draw(); label();
+          timer = setTimeout(function () { up = []; lock = false; draw(); }, 750);
+          return;
+        }
+      }
+      draw(); label();
+    }
+    deal();
+  }
+
+  /* ---------- Реакція ---------- */
+  function openReaction() {
+    openModal("reaction");
+    var sheet = $("#sheet"); sheet.textContent = "";
+    sheet.appendChild(el("h2", null, "Реакція"));
+    var st = el("p", "st", "Натисни, коли поле стане зеленим."); sheet.appendChild(st);
+    var pad_ = el("button", "rpad", "Натисни, щоб почати"); pad_.type = "button"; sheet.appendChild(pad_);
+    var act = el("div", "actions");
+    var close = el("button", null, "Закрити"); close.type = "button"; close.onclick = closeModal;
+    act.appendChild(close); sheet.appendChild(act);
+    var state = "idle", t0 = 0, timer = null;
+    modalCleanup = function () { clearTimeout(timer); };
+    pad_.onclick = function () {
+      if (state === "idle") {
+        state = "wait"; pad_.className = "rpad wait"; pad_.textContent = "Чекай…"; st.textContent = "Не поспішай.";
+        timer = setTimeout(function () { state = "go"; pad_.className = "rpad go"; pad_.textContent = "ЗАРАЗ!"; t0 = performance.now(); }, 1500 + Math.random() * 2500);
+      } else if (state === "wait") {
+        clearTimeout(timer); state = "idle"; pad_.className = "rpad"; pad_.textContent = "Зарано! Натисни, щоб спробувати ще";
+        st.textContent = "Треба було зачекати зеленого.";
+      } else {
+        var ms = Math.round(performance.now() - t0), b = best("bestReact");
+        if (!b || ms < b) { setBest("bestReact", ms); b = ms; }
+        state = "idle"; pad_.className = "rpad"; pad_.textContent = ms + " мс. Ще раз?";
+        st.textContent = "Рекорд: " + b + " мс";
+      }
+    };
+  }
+
   /* ---------- Реальний час і опитування ---------- */
   function setStatus(on, label) { $("#dot").classList.toggle("on", on); $("#status").textContent = label; }
   function subscribe() {
@@ -715,9 +1348,11 @@
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "chats" }, function () { loadChats(); })
       .on("postgres_changes", { event: "*", schema: "public", table: "games" }, function (p) {
         if (p.new && p.new.chat_id === activeId) {
-          if (!game || p.new.id >= game.id) setGame(p.new);
+          var cur = p.new.kind === "rps" ? rps : game;
+          if (!cur || p.new.id >= cur.id) setGame(p.new);
         }
       })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "signals" }, function (p) { handleSignal(p.new); })
       .subscribe(function (s) {
         if (s === "SUBSCRIBED") setStatus(true, "онлайн");
         else if (s === "CHANNEL_ERROR" || s === "TIMED_OUT" || s === "CLOSED") setStatus(false, "оновлення кожні кілька секунд");
@@ -725,6 +1360,7 @@
   }
   async function poll() {
     if (!me) return;
+    pollN++; if (pollN % 6 === 0) loadSettings();
     loadChats();
     if (activeId != null) {
       var id = activeId, lastId = messages.length ? messages[messages.length - 1].id : 0;
@@ -745,13 +1381,17 @@
     $("#auth").hidden = true; $("#app").hidden = false;
     setStatus(false, "Підключення…");
     goHome();
-    await loadProfile();
+    if (!(await loadProfile())) return;
     await loadChats();
+    await initSignals();
+    loadSettings();
     subscribe();
     pollTimer = setInterval(poll, POLL_MS);
   }
   function stopApp() {
-    startedFor = null; me = null; chats = []; messages = []; activeId = null; game = null; unread = new Set();
+    if (call) endCall("", false);
+    clearInterval(signalTimer); seenSignals = new Set(); lastSignalId = 0;
+    startedFor = null; me = null; chats = []; messages = []; activeId = null; game = null; rps = null; unread = new Set();
     if (channel) { sb.removeChannel(channel); channel = null; }
     clearInterval(pollTimer); closeModal();
     $("#app").hidden = true; $("#auth").hidden = false;
@@ -761,6 +1401,8 @@
   sb.auth.onAuthStateChange(function (_ev, session) {
     if (session) setTimeout(function () { startApp(session); }, 0); else stopApp();
   });
+  document.querySelectorAll(".ver").forEach(function (e) { e.textContent = "В " + APP_VERSION; });
+  loadSettings();
   sb.auth.getSession().then(function (r) {
     if (r.data.session) startApp(r.data.session); else $("#auth").hidden = false;
   });
