@@ -2,7 +2,7 @@
 // Сторінка завжди береться з мережі; кеш лише на випадок відсутності інтернету.
 const CACHE = "chat-shell-v2";
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "admin.html", "icon-192.png"])).catch(() => {}));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "icon-192.png"])).catch(() => {}));
   self.skipWaiting();
 });
 self.addEventListener("activate", (e) => {

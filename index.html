@@ -144,11 +144,9 @@
   #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 60;
     background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: .9rem; max-width: 90vw; }
 
-  .banner { margin: 10px max(14px, env(safe-area-inset-left)) 0; padding: 9px 12px; border-radius: 10px; background: #fff1c2; color: #5c4400; font-size: .88rem; }
   .ver { text-align: center; color: var(--muted); font-size: .72rem; letter-spacing: .06em; padding: 0 0 calc(10px + env(safe-area-inset-bottom)); }
   #auth .ver { padding: 16px 0 0; }
   .iconbtn { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 6px 9px; line-height: 1.1; }
-  .tabs button[disabled] { opacity: .5; cursor: default; }
 
   #callView { position: fixed; inset: 0; z-index: 40; background: #0b1211; color: #fff; display: flex; flex-direction: column; }
   #remoteVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #0b1211; }
@@ -228,7 +226,6 @@
         <small><span class="dot" id="dot"></span><span id="status">Підключення…</span></small></div>
       <button class="ghost" id="logout" type="button">Вийти</button>
     </div>
-    <div id="banner" class="banner" hidden></div>
     <div class="sidepad">
       <div class="codebox">
         <div class="lbl">Мій код</div>
@@ -316,7 +313,7 @@
   var messages = [], seen = new Set();
   var game = null;          // остання гра відкритого чату
   var unread = new Set();
-  var channel = null, pollTimer = null, startedFor = null, renderQueued = false, loadToken = 0, pollN = 0;
+  var channel = null, pollTimer = null, startedFor = null, renderQueued = false, loadToken = 0;
   var rps = null;           // остання гра «камінь-ножиці-папір» відкритого чату
 
   /* ---------- Допоміжне ---------- */
@@ -434,9 +431,6 @@
   async function loadProfile() {
     var r = await sb.rpc("ensure_profile");
     if (r.error) {
-      if (errText(r.error).indexOf("registration_closed") > -1) {
-        toast("Реєстрація зараз закрита."); await sb.auth.signOut(); return false;
-      }
       setupProblem(true, "База ще не налаштована (" + errText(r.error) + "). Виконай SQL-блоки з інструкції.");
       return false;
     }
@@ -800,25 +794,6 @@
     s.timer = setInterval(tick, 140);
   }
 
-  /* ---------- Налаштування від адміна ---------- */
-  var settings = { calls_enabled: true, registration_open: true, announcement: "" };
-  async function loadSettings() {
-    var r = await sb.from("app_settings").select("key,value");
-    if (r.error || !r.data) return;
-    r.data.forEach(function (row) { settings[row.key] = row.value; });
-    applySettings();
-  }
-  function applySettings() {
-    var a = String(settings.announcement || "").trim();
-    $("#banner").hidden = !a; $("#banner").textContent = a;
-    var calls = settings.calls_enabled !== false;
-    $("#chatCall").hidden = !calls; $("#chatVideo").hidden = !calls;
-    var closed = settings.registration_open === false;
-    $("#tab-signup").disabled = closed;
-    $("#tab-signup").textContent = closed ? "Реєстрація закрита" : "Реєстрація";
-    if (closed && authMode === "signup") setAuthMode("login");
-  }
-
   /* ---------- Дзвінки (лише через Wi-Fi) ---------- */
   var call = null, lastSignalId = 0, seenSignals = new Set(), sigChain = Promise.resolve();
   var signalTimer = null, ringTimer = null, wifiOkAt = 0, audioCtx = null, netWatch = false;
@@ -896,8 +871,7 @@
     if (s.kind === "cancel") return endCall("Дзвінок скасовано", false);
     if (s.kind === "hangup") return endCall(nm + " завершив(-ла) дзвінок", false);
     if (s.kind === "decline") {
-      return endCall(p.reason === "no_wifi" ? nm + " не на Wi-Fi" : p.reason === "busy" ? "Лінія зайнята" :
-        p.reason === "off" ? "Дзвінки вимкнені" : "Дзвінок відхилено", false);
+      return endCall(p.reason === "no_wifi" ? nm + " не на Wi-Fi" : p.reason === "busy" ? "Лінія зайнята" : "Дзвінок відхилено", false);
     }
     var run = null;
     if (s.kind === "accept" && call.role === "caller" && call.state === "calling") run = beginOffer;
@@ -912,7 +886,6 @@
       pc: null, local: null, remote: null, pending: [], remoteSet: false, timer: null, tick: null, since: 0, muted: false, camOff: false };
   }
   function onInvite(s, p) {
-    if (settings.calls_enabled === false) { sendSignal(s.chat_id, "decline", { reason: "off" }); return; }
     if (Date.now() - new Date(s.created_at).getTime() > 60000) return;
     var c = chatById(s.chat_id);
     if (!c) { loadChats().then(function () { if (chatById(s.chat_id)) onInvite(s, p); }); return; }
@@ -939,7 +912,6 @@
   async function startCall(video) {
     var c = chatById(activeId);
     if (!c || call) return;
-    if (settings.calls_enabled === false) { toast("Дзвінки зараз вимкнені."); return; }
     if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast("Цей браузер не підтримує дзвінки."); return; }
     if (!(await ensureWifi())) return;
     if (call) return;
@@ -1360,7 +1332,6 @@
   }
   async function poll() {
     if (!me) return;
-    pollN++; if (pollN % 6 === 0) loadSettings();
     loadChats();
     if (activeId != null) {
       var id = activeId, lastId = messages.length ? messages[messages.length - 1].id : 0;
@@ -1384,7 +1355,6 @@
     if (!(await loadProfile())) return;
     await loadChats();
     await initSignals();
-    loadSettings();
     subscribe();
     pollTimer = setInterval(poll, POLL_MS);
   }
@@ -1402,7 +1372,6 @@
     if (session) setTimeout(function () { startApp(session); }, 0); else stopApp();
   });
   document.querySelectorAll(".ver").forEach(function (e) { e.textContent = "В " + APP_VERSION; });
-  loadSettings();
   sb.auth.getSession().then(function (r) {
     if (r.data.session) startApp(r.data.session); else $("#auth").hidden = false;
   });
