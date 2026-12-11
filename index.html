@@ -283,7 +283,7 @@
 <div id="callView" hidden>
   <video id="remoteVideo" autoplay playsinline></video>
   <video id="localVideo" autoplay playsinline muted></video>
-  <div class="callInfo"><div class="avatar" id="callAvatar"></div><div class="cn" id="callName"></div><div class="cs" id="callStatus"></div></div>
+  <div class="callInfo"><div class="avatar" id="callAvatar"></div><div class="cn" id="callName"></div><div class="cs" id="callStatus"></div><div class="cs" id="callDiag" style="font-size:.72rem;opacity:.65;margin-top:6px"></div></div>
   <div class="callBtns" id="callBtns"></div>
 </div>
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
@@ -300,7 +300,12 @@
   var EMAIL_DOMAIN = "friends-chat.app";
   var POLL_MS = 5000;
   var APP_VERSION = "2.0";   // показується внизу екрана як «В 2.0»
-  var ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  var STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+  // Необов’язково: власний TURN від Metered (безкоштовно, потрібна реєстрація на metered.ca).
+  // Встав сюди посилання з їхнього кабінету, наприклад "https://ІМ’Я.metered.live/api/v1/turn/credentials?apiKey=КЛЮЧ".
+  // Якщо порожньо, використовується публічний безкоштовний релей Open Relay.
+  var TURN_API_URL = "";
+  var OPENRELAY_SECRET = "openrelayprojectsecret";
 
   var $ = function (s) { return document.querySelector(s); };
   var sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -317,9 +322,9 @@
   var rps = null;           // остання гра «камінь-ножиці-папір» відкритого чату
 
   /* ---------- Допоміжне ---------- */
-  function toast(msg) {
+  function toast(msg, ms) {
     var t = $("#toast"); t.textContent = msg; t.hidden = false;
-    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, 3500);
+    clearTimeout(toast.t); toast.t = setTimeout(function () { t.hidden = true; }, ms || 3500);
   }
   function hue(name) { var h = 0; for (var i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) % 360; return h; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -878,12 +883,42 @@
     else if (s.kind === "offer" && call.role === "callee") run = function () { return onOffer(p); };
     else if (s.kind === "answer" && call.role === "caller") run = function () { return onAnswer(p); };
     else if (s.kind === "ice") { onIce(p); return; }
-    if (run) Promise.resolve().then(run).catch(function (e) { console.error(e); endCall("Не вдалося з’єднатись", true); });
+    if (run) Promise.resolve().then(run).catch(function (e) { console.error(e); endCall("Не вдалося з’єднатись " + diag(), true); });
   }
 
+  async function hmacB64(secret, msg) {
+    var enc = new TextEncoder();
+    var key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+    var sig = await crypto.subtle.sign("HMAC", key, enc.encode(msg));
+    return btoa(String.fromCharCode.apply(null, new Uint8Array(sig)));
+  }
+  // Список серверів для з’єднання: STUN (щоб дізнатись свою адресу) і TURN (релей, коли напряму не виходить).
+  async function buildIce() {
+    var list = STUN.slice();
+    if (TURN_API_URL) {
+      try {
+        var r = await fetch(TURN_API_URL);
+        if (r.ok) { var j = await r.json(); if (Array.isArray(j) && j.length) return list.concat(j); }
+      } catch (e) { console.error(e); }
+    }
+    try {
+      var user = String(Math.floor(Date.now() / 1000) + 6 * 3600);
+      list.push({ urls: ["turn:staticauth.openrelay.metered.ca:80", "turn:staticauth.openrelay.metered.ca:80?transport=tcp",
+        "turn:staticauth.openrelay.metered.ca:443", "turns:staticauth.openrelay.metered.ca:443?transport=tcp"],
+        username: user, credential: await hmacB64(OPENRELAY_SECRET, user) });
+    } catch (e) { console.error(e); }
+    list.push({ urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443", "turn:openrelay.metered.ca:443?transport=tcp",
+      "turns:openrelay.metered.ca:443?transport=tcp"], username: "openrelayproject", credential: "openrelayproject" });
+    return list;
+  }
+  function diag() {
+    if (!call || !call.cand) return "";
+    return "(" + (call.ice || "—") + "; host " + call.cand.host + ", srflx " + call.cand.srflx + ", relay " + call.cand.relay + ")";
+  }
   function newCall(c, video, role) {
     return { chatId: c.id, otherId: c.otherId, name: c.otherName, video: video, role: role, state: "",
-      pc: null, local: null, remote: null, pending: [], remoteSet: false, timer: null, tick: null, since: 0, muted: false, camOff: false };
+      pc: null, local: null, remote: null, pending: [], remoteSet: false, timer: null, tick: null, since: 0, muted: false, camOff: false,
+      cand: { host: 0, srflx: 0, relay: 0 }, ice: "", icePromise: null, dropTimer: null };
   }
   function onInvite(s, p) {
     if (Date.now() - new Date(s.created_at).getTime() > 60000) return;
@@ -915,7 +950,7 @@
     if (!navigator.mediaDevices || !window.RTCPeerConnection) { toast("Цей браузер не підтримує дзвінки."); return; }
     if (!(await ensureWifi())) return;
     if (call) return;
-    var mine = newCall(c, video, "caller"); mine.state = "calling"; call = mine;
+    var mine = newCall(c, video, "caller"); mine.state = "calling"; call = mine; mine.icePromise = buildIce();
     showCall();
     var stream;
     try { stream = await getMedia(video); }
@@ -935,6 +970,7 @@
   async function acceptCall() {
     if (!call || call.state !== "ringing") return;
     var mine = call;
+    mine.icePromise = buildIce();
     stopRing(); clearTimeout(mine.timer);
     mine.state = "connecting"; renderCall();
     if (!(await ensureWifi())) { if (call === mine) { sendSignal(mine.chatId, "decline", { reason: "no_wifi" }); endCall("", false); } return; }
@@ -944,42 +980,59 @@
     if (call !== mine) { stopStream(mine.local); return; }
     attachLocal(); renderCall();
     await sendSignal(mine.chatId, "accept");
-    mine.timer = setTimeout(function () { if (call === mine && mine.state !== "active") endCall("Не вдалося з’єднатись", true); }, 30000);
+    mine.timer = setTimeout(function () { if (call === mine && mine.state !== "active") endCall("Не вдалося з’єднатись " + diag(), true); }, 40000);
   }
   function declineCall() { if (call && call.state === "ringing") { sendSignal(call.chatId, "decline", { reason: "user" }); endCall("", false); } }
   function hangUp() { if (call) endCall("", true); }
 
-  function makePC() {
-    var pc = new RTCPeerConnection({ iceServers: ICE });
-    call.pc = pc;
-    call.local.getTracks().forEach(function (t) { pc.addTrack(t, call.local); });
-    pc.onicecandidate = function (e) { if (e.candidate && call && call.pc === pc) sendSignal(call.chatId, "ice", { candidate: e.candidate.toJSON() }); };
+  async function makePC() {
+    var mine = call;
+    var ice = await (mine.icePromise || (mine.icePromise = buildIce()));
+    if (call !== mine) return null;
+    var pc = new RTCPeerConnection({ iceServers: ice });
+    mine.pc = pc;
+    mine.local.getTracks().forEach(function (t) { pc.addTrack(t, mine.local); });
+    pc.onicecandidate = function (e) {
+      if (!e.candidate || call !== mine || mine.pc !== pc) return;
+      var t = e.candidate.type;
+      if (t && mine.cand[t] != null) mine.cand[t]++;
+      renderCallStatus();
+      sendSignal(mine.chatId, "ice", { candidate: e.candidate.toJSON() });
+    };
+    pc.oniceconnectionstatechange = function () { if (call === mine) { mine.ice = pc.iceConnectionState; renderCallStatus(); } };
     pc.ontrack = function (e) {
-      if (!call || call.pc !== pc) return;
-      call.remote = e.streams && e.streams[0] ? e.streams[0] : (call.remote || new MediaStream());
-      if (!(e.streams && e.streams[0])) call.remote.addTrack(e.track);
+      if (call !== mine || mine.pc !== pc) return;
+      mine.remote = e.streams && e.streams[0] ? e.streams[0] : (mine.remote || new MediaStream());
+      if (!(e.streams && e.streams[0])) mine.remote.addTrack(e.track);
       attachRemote();
     };
     pc.onconnectionstatechange = function () {
-      if (!call || call.pc !== pc) return;
-      if (pc.connectionState === "connected" && call.state !== "active") {
-        call.state = "active"; call.since = Date.now(); clearTimeout(call.timer); renderCall(); startTick();
+      if (call !== mine || mine.pc !== pc) return;
+      var st = pc.connectionState;
+      if (st === "connected") {
+        clearTimeout(mine.dropTimer);
+        if (mine.state !== "active") { mine.state = "active"; mine.since = Date.now(); clearTimeout(mine.timer); renderCall(); startTick(); }
+      } else if (st === "disconnected") {
+        clearTimeout(mine.dropTimer);
+        mine.dropTimer = setTimeout(function () { if (call === mine && pc.connectionState !== "connected") endCall("З’єднання втрачено", true); }, 8000);
+      } else if (st === "failed") {
+        endCall("З’єднання не вдалося " + diag(), true);
       }
-      if (pc.connectionState === "failed") endCall("З’єднання не вдалося. Спробуй ще раз.", true);
     };
     return pc;
   }
   async function beginOffer() {
     var mine = call;
     mine.state = "connecting"; clearTimeout(mine.timer); renderCall();
-    var pc = makePC();
+    var pc = await makePC();
+    if (!pc) return;
     var offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
     sendSignal(mine.chatId, "offer", { type: pc.localDescription.type, sdp: pc.localDescription.sdp });
-    mine.timer = setTimeout(function () { if (call === mine && mine.state !== "active") endCall("Не вдалося з’єднатись", true); }, 30000);
+    mine.timer = setTimeout(function () { if (call === mine && mine.state !== "active") endCall("Не вдалося з’єднатись " + diag(), true); }, 40000);
   }
   async function onOffer(p) {
-    if (!call.pc) makePC();
+    if (!call.pc && !(await makePC())) return;
     await call.pc.setRemoteDescription({ type: p.type, sdp: p.sdp });
     call.remoteSet = true; flushIce();
     var ans = await call.pc.createAnswer();
@@ -1011,7 +1064,7 @@
     $("#remoteVideo").srcObject = null; $("#localVideo").srcObject = null;
     $("#callView").hidden = true;
     setSignalPolling(false);
-    if (msg) toast(msg);
+    if (msg) toast(msg, 8000);
     var chatId = c.chatId;
     setTimeout(function () { if (me) sb.from("signals").delete().eq("chat_id", chatId).eq("from_user", me.id).then(function () {}); }, 20000);
   }
@@ -1039,7 +1092,10 @@
     if (call.state === "connecting") return "З’єднання…";
     return fmtDur(Date.now() - call.since);
   }
-  function renderCallStatus() { $("#callStatus").textContent = callStatusText(); }
+  function renderCallStatus() {
+    $("#callStatus").textContent = callStatusText();
+    $("#callDiag").textContent = call && call.state === "connecting" ? diag().replace(/^\(|\)$/g, "") : "";
+  }
   function cbtn(cls, text, label, fn) {
     var b = el("button", "cbtn " + cls, text); b.type = "button"; b.setAttribute("aria-label", label); b.onclick = fn; return b;
   }
