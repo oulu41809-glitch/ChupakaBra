@@ -1,6 +1,6 @@
 // Мінімальний service worker: потрібен, щоб браузер дозволив "Установити застосунок".
 // Сторінка завжди береться з мережі; кеш лише на випадок відсутності інтернету.
-const CACHE = "chat-shell-v2";
+const CACHE = "chat-shell-v21";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "icon-192.png"])).catch(() => {}));
   self.skipWaiting();

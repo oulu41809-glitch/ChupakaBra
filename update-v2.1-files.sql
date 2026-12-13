@@ -1,0 +1,12 @@
+alter table messages add column if not exists file_path text, add column if not exists file_name text, add column if not exists file_type text, add column if not exists file_size bigint, add column if not exists file_w integer, add column if not exists file_h integer;
+alter table messages alter column text set default '';
+alter table messages drop constraint if exists messages_text_check;
+alter table messages drop constraint if exists messages_has_content;
+alter table messages add constraint messages_has_content check (char_length(text) <= 2000 and (char_length(text) > 0 or file_path is not null));
+drop policy if exists "members send messages" on messages;
+create policy "members send messages" on messages for insert to authenticated with check (user_id = auth.uid() and (file_path is null or file_path like chat_id::text || '/%') and exists (select 1 from chats c where c.id = chat_id and auth.uid() in (c.user_a, c.user_b)));
+insert into storage.buckets (id, name, public, file_size_limit) values ('chat-files', 'chat-files', false, 20971520) on conflict (id) do nothing;
+drop policy if exists "chat members upload" on storage.objects;
+create policy "chat members upload" on storage.objects for insert to authenticated with check (bucket_id = 'chat-files' and exists (select 1 from public.chats c where c.id::text = (storage.foldername(name))[1] and auth.uid() in (c.user_a, c.user_b)));
+drop policy if exists "chat members read" on storage.objects;
+create policy "chat members read" on storage.objects for select to authenticated using (bucket_id = 'chat-files' and exists (select 1 from public.chats c where c.id::text = (storage.foldername(name))[1] and auth.uid() in (c.user_a, c.user_b)));

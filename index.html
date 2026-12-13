@@ -115,6 +115,27 @@
   #send[disabled] { opacity: .5; }
   #send svg { width: 22px; height: 22px; }
 
+
+  /* Файли й фото */
+  #attach { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--muted); display: grid; place-items: center; }
+  #attach svg { width: 24px; height: 24px; }
+  #upbar { padding: 7px 14px; font-size: .85rem; color: var(--muted); background: var(--surface); border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+  #upbar i { width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  #chatView.drag #feed { outline: 3px dashed var(--accent); outline-offset: -8px; }
+  .msg.hasfile .time { float: none; display: block; text-align: right; margin: 3px 0 0; }
+  .imgw { display: block; width: min(300px, 62vw); border-radius: 10px; overflow: hidden; background: rgba(127,127,127,.18); cursor: zoom-in; margin-bottom: 4px; }
+  .imgw img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .fcard { display: flex; align-items: center; gap: 10px; width: 100%; min-width: 190px; padding: 4px 0; text-align: left; color: inherit; background: none; border: 0; }
+  .fcard .ic { flex: none; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font-size: 1.3rem; background: rgba(127,127,127,.2); }
+  .fcard .nm { min-width: 0; display: flex; flex-direction: column; }
+  .fcard b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+  .fcard small { opacity: .7; }
+  #viewer { position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,.94); display: flex; flex-direction: column; }
+  #viewer .vb { display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; padding-top: calc(10px + env(safe-area-inset-top)); }
+  #viewer button { border: 0; border-radius: 99px; padding: 10px 16px; background: rgba(255,255,255,.16); color: #fff; font-weight: 600; }
+  #viewer img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+
   /* Ігри */
   #gamesBody { flex: 1; min-height: 0; overflow-y: auto; padding: 14px max(14px, env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); display: grid; gap: 12px; align-content: start; }
   .gcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
@@ -262,7 +283,12 @@
       <button id="gameChip" type="button" hidden></button>
       <div id="feed" aria-live="polite"></div>
       <button id="jump" type="button" hidden>↓ Нові</button>
+      <div id="upbar" hidden><i></i><span id="upText"></span></div>
       <form id="composer" autocomplete="off">
+        <button id="attach" type="button" aria-label="Додати файл або фото">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 11-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.9-8.9a3.7 3.7 0 0 1 5.2 5.2l-8.9 8.9a1.8 1.8 0 0 1-2.6-2.6l8.2-8.1"/></svg>
+        </button>
+        <input type="file" id="fileInput" multiple hidden>
         <textarea id="text" rows="1" maxlength="2000" placeholder="Напиши повідомлення" aria-label="Повідомлення"></textarea>
         <button id="send" type="submit" aria-label="Надіслати">
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12 2-12 2z"/></svg>
@@ -287,6 +313,7 @@
   <div class="callBtns" id="callBtns"></div>
 </div>
 <div id="modal" hidden><div class="sheet" id="sheet"></div></div>
+<div id="viewer" hidden><div class="vb"><button type="button" id="vClose">✕ Закрити</button><button type="button" id="vSave">⬇ Зберегти</button></div><img id="vImg" alt=""></div>
 <div id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
@@ -299,7 +326,9 @@
   var SUPABASE_KEY = "sb_publishable_qAaoDxwyOiET2Yi4S7zvJQ_pwx8thYI";
   var EMAIL_DOMAIN = "friends-chat.app";
   var POLL_MS = 5000;
-  var APP_VERSION = "2.0";   // показується внизу екрана як «В 2.0»
+  var MSG_COLS = "id,chat_id,user_id,username,text,created_at,file_path,file_name,file_type,file_size,file_w,file_h";
+  var MAX_FILE = 20 * 1024 * 1024;   // 20 МБ
+  var APP_VERSION = "2.1";   // показується внизу екрана як «В 2.0»
   var STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   // Необов’язково: власний TURN від Metered (безкоштовно, потрібна реєстрація на metered.ca).
   // Встав сюди посилання з їхнього кабінету, наприклад "https://ІМ’Я.metered.live/api/v1/turn/credentials?apiKey=КЛЮЧ".
@@ -496,7 +525,7 @@
     $("#chatTitle").textContent = c.otherName;
     $("#feed").textContent = ""; $("#gameChip").hidden = true;
     showView("chat");
-    var r = await sb.from("messages").select("id,chat_id,user_id,username,text,created_at")
+    var r = await sb.from("messages").select(MSG_COLS)
       .eq("chat_id", id).order("id", { ascending: false }).limit(200);
     if (token !== loadToken) return;
     if (r.error) { toast("Історія не завантажилась: " + errText(r.error)); }
@@ -537,8 +566,14 @@
       if (day !== prevDay) { feed.appendChild(el("div", "day", fmtDay(d))); prevDay = day; prevUser = null; }
       var mine = m.user_id === me.id;
       var b = el("div", "msg " + (mine ? "mine" : "theirs") + (prevUser !== m.user_id ? " first" : ""));
-      b.appendChild(el("span", "time", fmtTime(d)));
-      b.appendChild(el("span", "txt", m.text));
+      if (m.file_path) {
+        b.classList.add("hasfile"); b.appendChild(fileNode(m));
+        if (m.text) b.appendChild(el("span", "txt", m.text));
+        b.appendChild(el("span", "time", fmtTime(d)));
+      } else {
+        b.appendChild(el("span", "time", fmtTime(d)));
+        b.appendChild(el("span", "txt", m.text));
+      }
       feed.appendChild(b); prevUser = m.user_id;
     });
     if (stick || newMine || !hadMore) toBottom(); else $("#jump").hidden = false;
@@ -560,6 +595,158 @@
     if (r.error) { console.error(r.error); toast("Не надіслано: " + errText(r.error)); return; }
     t.value = ""; autosize(); addMessages([r.data]);
     t.focus({ preventScroll: true });
+  });
+
+  /* ---------- Файли і фото ---------- */
+  var urlCache = {};
+  var IMG_OK = /^image\/(jpeg|png|webp|gif)$/;
+  function fmtSize(n) {
+    if (n == null) return "";
+    if (n < 1024) return n + " Б";
+    if (n < 1048576) return Math.round(n / 1024) + " КБ";
+    return (n / 1048576).toFixed(1).replace(".", ",") + " МБ";
+  }
+  function fileIcon(t, name) {
+    t = t || ""; name = (name || "").toLowerCase();
+    if (/^video\//.test(t)) return "🎞️";
+    if (/^audio\//.test(t)) return "🎵";
+    if (/pdf/.test(t) || /\.pdf$/.test(name)) return "📕";
+    if (/zip|rar|7z|tar|gzip/.test(t) || /\.(zip|rar|7z|tar|gz)$/.test(name)) return "🗜️";
+    if (/\.(docx?|odt|rtf)$/.test(name)) return "📝";
+    if (/\.(xlsx?|csv|ods)$/.test(name)) return "📊";
+    if (/\.(pptx?|odp)$/.test(name)) return "📽️";
+    if (/\.apk$/.test(name)) return "📦";
+    return "📄";
+  }
+  async function signedUrl(path, download) {
+    var key = path + "|" + (download || ""), c = urlCache[key];
+    if (c && c.exp > Date.now()) return c.url;
+    var r = await sb.storage.from("chat-files").createSignedUrl(path, 3600, download ? { download: download } : undefined);
+    if (r.error || !r.data) throw r.error || new Error("немає посилання");
+    var url = r.data.signedUrl || r.data.signedURL;
+    urlCache[key] = { url: url, exp: Date.now() + 55 * 60 * 1000 };
+    return url;
+  }
+  function openViewer(m) {
+    var v = $("#viewer"), img = $("#vImg");
+    img.removeAttribute("src"); v.hidden = false; v._m = m;
+    signedUrl(m.file_path).then(function (u) { if (!v.hidden && v._m === m) img.src = u; })
+      .catch(function (e) { v.hidden = true; toast("Не вдалось відкрити фото: " + errText(e)); });
+  }
+  function closeViewer() { $("#viewer").hidden = true; $("#vImg").removeAttribute("src"); }
+  $("#vClose").onclick = closeViewer;
+  $("#vImg").onclick = closeViewer;
+  $("#vSave").onclick = function () { var m = $("#viewer")._m; if (m) downloadFile(m); };
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#viewer").hidden) closeViewer(); });
+  async function downloadFile(m) {
+    try {
+      var u = await signedUrl(m.file_path, m.file_name || "file");
+      var a = document.createElement("a"); a.href = u; a.download = m.file_name || "file"; a.rel = "noopener";
+      document.body.appendChild(a); a.click(); a.remove();
+    } catch (e) { toast("Не вдалось завантажити: " + errText(e)); }
+  }
+  function fileNode(m) {
+    if (IMG_OK.test(m.file_type || "")) {
+      var w = m.file_w || 4, h = m.file_h || 3;
+      var ratio = Math.min(2, Math.max(0.7, w / h));
+      var box = el("button", "imgw"); box.type = "button"; box.style.aspectRatio = String(ratio);
+      box.setAttribute("aria-label", "Відкрити фото");
+      var img = el("img"); img.alt = m.file_name || "Фото"; img.loading = "lazy"; img.decoding = "async";
+      box.appendChild(img);
+      signedUrl(m.file_path).then(function (u) { img.src = u; }).catch(function () { box.textContent = "Фото недоступне"; });
+      box.onclick = function () { openViewer(m); };
+      return box;
+    }
+    var c = el("button", "fcard"); c.type = "button";
+    c.appendChild(el("span", "ic", fileIcon(m.file_type, m.file_name)));
+    var nm = el("span", "nm"); nm.appendChild(el("b", null, m.file_name || "Файл")); nm.appendChild(el("small", null, fmtSize(m.file_size) + " · Завантажити"));
+    c.appendChild(nm);
+    c.onclick = function () { downloadFile(m); };
+    return c;
+  }
+  function safeName(name) {
+    var n = String(name || "file").normalize("NFKD").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "");
+    var dot = n.lastIndexOf("."), ext = dot > 0 ? n.slice(dot).slice(0, 10) : "", base = dot > 0 ? n.slice(0, dot) : n;
+    return (base.slice(0, 40) || "file") + ext;
+  }
+  function loadBitmap(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: "from-image" }).catch(function () { return viaImg(file); });
+    }
+    return viaImg(file);
+  }
+  function viaImg(file) {
+    return new Promise(function (res, rej) {
+      var u = URL.createObjectURL(file), i = new Image();
+      i.onload = function () { URL.revokeObjectURL(u); res(i); };
+      i.onerror = function () { URL.revokeObjectURL(u); rej(new Error("не фото")); };
+      i.src = u;
+    });
+  }
+  // Стискає велике фото; повертає {blob, w, h}. Для GIF/не-фото — оригінал.
+  async function prepFile(file) {
+    var type = file.type || "";
+    var out = { blob: file, w: null, h: null, type: type || "application/octet-stream", name: file.name || "file" };
+    if (!IMG_OK.test(type)) return out;
+    try {
+      var bmp = await loadBitmap(file), w = bmp.width, h = bmp.height;
+      out.w = w; out.h = h;
+      if (type === "image/gif") return out;
+      var big = Math.max(w, h) > 1600;
+      if (big || file.size > 1500000) {
+        var k = big ? 1600 / Math.max(w, h) : 1, cw = Math.round(w * k), ch = Math.round(h * k);
+        var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+        var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); cx.drawImage(bmp, 0, 0, cw, ch);
+        var blob = await new Promise(function (r) { cv.toBlob(r, "image/jpeg", 0.85); });
+        if (blob && (big || blob.size < file.size)) {
+          out.blob = blob; out.w = cw; out.h = ch; out.type = "image/jpeg";
+          out.name = out.name.replace(/\.[^.]+$/, "") + ".jpg";
+        }
+      }
+    } catch (e) { out.w = out.h = null; if (!/^image\/(jpeg|png|webp|gif)$/.test(type)) out.type = type; }
+    return out;
+  }
+  var uploading = false;
+  function setUp(msg) { var b = $("#upbar"); b.hidden = !msg; $("#upText").textContent = msg || ""; }
+  async function sendFiles(fileList) {
+    var files = Array.prototype.slice.call(fileList || []);
+    if (!files.length || !me || activeId == null) return;
+    if (uploading) { toast("Зачекай, ще надсилається попередній файл."); return; }
+    uploading = true;
+    var chatId = activeId, ta = $("#text"), caption = ta.value.trim(), sent = 0;
+    try {
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i], label = (files.length > 1 ? (i + 1) + "/" + files.length + ": " : "") + (f.name || "файл");
+        setUp("Готую " + label + "…");
+        var p = await prepFile(f);
+        if (p.blob.size > MAX_FILE) { toast("«" + p.name + "» завелике — максимум 20 МБ."); continue; }
+        if (p.blob.size === 0) { toast("«" + p.name + "» порожній."); continue; }
+        setUp("Надсилаю " + label + " (" + fmtSize(p.blob.size) + ")…");
+        var path = chatId + "/" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + "-" + safeName(p.name);
+        var up = await sb.storage.from("chat-files").upload(path, p.blob, { contentType: p.type, upsert: false });
+        if (up.error) { toast("Файл не завантажився: " + errText(up.error)); continue; }
+        var row = { chat_id: chatId, username: me.name, text: sent === 0 ? caption : "", file_path: path, file_name: p.name,
+          file_type: p.type, file_size: p.blob.size, file_w: p.w, file_h: p.h };
+        var r = await sb.from("messages").insert(row).select().single();
+        if (r.error) { console.error(r.error); toast("Не надіслано: " + errText(r.error)); continue; }
+        if (sent === 0 && caption) { ta.value = ""; autosize(); }
+        sent++; addMessages([r.data]);
+      }
+    } catch (e) { console.error(e); toast("Помилка: " + errText(e)); }
+    uploading = false; setUp("");
+  }
+  $("#attach").onclick = function () { $("#fileInput").click(); };
+  $("#fileInput").addEventListener("change", function (e) { var l = e.target.files; sendFiles(l).then(function () {}); e.target.value = ""; });
+  $("#text").addEventListener("paste", function (e) {
+    var fl = e.clipboardData && e.clipboardData.files;
+    if (fl && fl.length) { e.preventDefault(); sendFiles(fl); }
+  });
+  ["dragenter", "dragover"].forEach(function (n) { $("#chatView").addEventListener(n, function (e) {
+    if (e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], "Files") >= 0) { e.preventDefault(); $("#chatView").classList.add("drag"); } }); });
+  $("#chatView").addEventListener("dragleave", function (e) { if (e.target === $("#chatView") || !$("#chatView").contains(e.relatedTarget)) $("#chatView").classList.remove("drag"); });
+  $("#chatView").addEventListener("drop", function (e) {
+    $("#chatView").classList.remove("drag");
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) { e.preventDefault(); sendFiles(e.dataTransfer.files); }
   });
 
   /* ---------- Хрестики-нулики ---------- */
@@ -1391,7 +1578,7 @@
     loadChats();
     if (activeId != null) {
       var id = activeId, lastId = messages.length ? messages[messages.length - 1].id : 0;
-      var r = await sb.from("messages").select("id,chat_id,user_id,username,text,created_at")
+      var r = await sb.from("messages").select(MSG_COLS)
         .eq("chat_id", id).gt("id", lastId).order("id", { ascending: true }).limit(200);
       if (!r.error && r.data.length && id === activeId) addMessages(r.data);
       loadGame(id);
