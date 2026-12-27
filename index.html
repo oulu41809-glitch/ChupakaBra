@@ -328,11 +328,14 @@
   var POLL_MS = 5000;
   var MSG_COLS = "id,chat_id,user_id,username,text,created_at,file_path,file_name,file_type,file_size,file_w,file_h";
   var MAX_FILE = 20 * 1024 * 1024;   // 20 МБ
-  var APP_VERSION = "2.1";   // показується внизу екрана як «В 2.0»
+  var APP_VERSION = "2.2";   // показується внизу екрана як «В 2.2»
   var STUN = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   // Необов’язково: власний TURN від Metered (безкоштовно, потрібна реєстрація на metered.ca).
   // Встав сюди посилання з їхнього кабінету, наприклад "https://ІМ’Я.metered.live/api/v1/turn/credentials?apiKey=КЛЮЧ".
   // Якщо порожньо, використовується публічний безкоштовний релей Open Relay.
+  var METERED_HOST = "europe.relay.metered.ca";   // власний TURN-сервер з metered.ca
+  var METERED_USER = "d667153e189c01a713797702";
+  var METERED_PASS = "USxo713fhR4FoU3J";
   var TURN_API_URL = "";
   var OPENRELAY_SECRET = "openrelayprojectsecret";
 
@@ -1082,6 +1085,9 @@
   // Список серверів для з’єднання: STUN (щоб дізнатись свою адресу) і TURN (релей, коли напряму не виходить).
   async function buildIce() {
     var list = STUN.slice();
+    list.push({ urls: ["stun:stun.relay.metered.ca:80"] });
+    list.push({ urls: ["turn:" + METERED_HOST + ":80", "turn:" + METERED_HOST + ":80?transport=tcp", "turn:" + METERED_HOST + ":443",
+      "turns:" + METERED_HOST + ":443?transport=tcp"], username: METERED_USER, credential: METERED_PASS });
     if (TURN_API_URL) {
       try {
         var r = await fetch(TURN_API_URL);
