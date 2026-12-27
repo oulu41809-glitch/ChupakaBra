@@ -84,7 +84,7 @@
   .chatItem .nm { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .badge { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
   .noChats { color: var(--muted); font-size: .9rem; padding: 6px 8px; }
-  .gamesBtn { margin: 8px max(14px, env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom)); padding: 12px; border: 1px solid var(--line); border-radius: 12px;
+  .gamesBtn { margin: 8px max(14px, env(safe-area-inset-left)) 8px; padding: 12px; border: 1px solid var(--line); border-radius: 12px;
     background: var(--surface); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
   .gamesBtn:hover, .gamesBtn.active { background: var(--soft); }
   .setupErr { margin: 12px 0 0; padding: 10px; border-radius: 10px; background: #fee2e2; color: #7f1d1d; font-size: .85rem; }
@@ -115,6 +115,31 @@
   #send[disabled] { opacity: .5; }
   #send svg { width: 22px; height: 22px; }
 
+
+  /* Акаунт, фото, нижня панель */
+  .avatar { overflow: hidden; }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar.sm { width: 38px; height: 38px; font-size: 1rem; }
+  .avatar.xs { width: 34px; height: 34px; font-size: .95rem; }
+  .avatar.xl { width: 104px; height: 104px; font-size: 2.6rem; }
+  .tabpane { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  #tabAccount { overflow-y: auto; padding: 18px max(14px, env(safe-area-inset-left)) 12px; gap: 14px; }
+  .accTop { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+  .accTop .row { flex-wrap: wrap; justify-content: center; }
+  .accBox { background: var(--soft); border-radius: 12px; padding: 12px; margin: 0; }
+  .accBox .lbl { font-size: .75rem; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .accBox label { margin-top: 0; }
+  .accBox .row input { flex: 1; }
+  .accBox .err { margin-top: 8px; min-height: 0; }
+  .accBox .small { margin-top: 8px; }
+  .accBox .row .small { margin-top: 0; }
+  .danger { padding: 12px; border: 1px solid var(--danger); border-radius: 12px; background: transparent; color: var(--danger); font-weight: 700; }
+  #tabbar { display: flex; border-top: 1px solid var(--line); background: var(--surface); padding-bottom: env(safe-area-inset-bottom); }
+  #tabbar button { flex: 1; border: 0; background: transparent; padding: 9px 6px 8px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: .74rem; font-weight: 700; color: var(--muted); }
+  #tabbar button[aria-selected="true"] { color: var(--accent); }
+  #tabbar svg { width: 24px; height: 24px; }
+  .linkbtn { display: block; margin: 14px auto 0; border: 0; background: none; color: var(--accent); font-weight: 600; padding: 4px 8px; }
+  .recCode { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.45rem; font-weight: 700; letter-spacing: .06em; text-align: center; padding: 16px 8px; margin: 10px 0; border-radius: 12px; background: var(--soft); user-select: all; overflow-wrap: anywhere; }
 
   /* Файли й фото */
   #attach { width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: transparent; color: var(--muted); display: grid; place-items: center; }
@@ -236,6 +261,19 @@
       <p class="err" id="authErr" role="alert"></p>
       <button class="primary" id="authBtn" type="submit">Увійти</button>
     </form>
+    <button class="linkbtn" id="forgot" type="button">Забув пароль?</button>
+    <form id="recForm" novalidate hidden>
+      <p class="sub" style="margin-top:0">Введи свій логін, код відновлення (який ти створював у розділі «Акаунт») і новий пароль.</p>
+      <label for="recLogin">Логін</label>
+      <input type="text" id="recLogin" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+      <label for="recCode">Код відновлення</label>
+      <input type="text" id="recCode" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="30">
+      <label for="recPass">Новий пароль</label>
+      <input type="password" id="recPass" autocomplete="new-password" maxlength="72">
+      <p class="err" id="recErr" role="alert"></p>
+      <button class="primary" id="recBtn" type="submit">Змінити пароль</button>
+      <button class="linkbtn" id="recBack" type="button">‹ Назад до входу</button>
+    </form>
     <div class="ver"></div>
   </div>
 </section>
@@ -243,10 +281,11 @@
 <div id="app" hidden>
   <aside id="side">
     <div class="bar">
+      <div class="avatar sm" id="meAva"></div>
       <div class="title"><span id="meName"></span>
         <small><span class="dot" id="dot"></span><span id="status">Підключення…</span></small></div>
-      <button class="ghost" id="logout" type="button">Вийти</button>
     </div>
+    <div id="tabChats" class="tabpane">
     <div class="sidepad">
       <div class="codebox">
         <div class="lbl">Мій код</div>
@@ -266,7 +305,42 @@
     </div>
     <div id="chatList"></div>
     <button class="gamesBtn" id="gamesBtn" type="button">🎮 Ігри</button>
+    </div>
+    <div id="tabAccount" class="tabpane" hidden>
+      <div class="accTop">
+        <div class="avatar xl" id="accAva"></div>
+        <div class="row">
+          <button class="small" id="avaPick" type="button">Змінити фото</button>
+          <button class="small alt" id="avaDel" type="button">Прибрати</button>
+        </div>
+        <input type="file" id="avaInput" accept="image/*" hidden>
+        <p class="hint" id="avaMsg" style="margin:0;text-align:center"></p>
+      </div>
+      <form class="accBox" id="nickForm" autocomplete="off">
+        <label for="nickInput">Нік (його бачать усі)</label>
+        <div class="row"><input type="text" id="nickInput" maxlength="20"><button class="small" type="submit">Зберегти</button></div>
+        <p class="hint">Логін для входу: <b id="accLogin"></b>. Він не змінюється.</p>
+        <p class="err" id="nickErr" role="alert"></p>
+      </form>
+      <div class="accBox">
+        <div class="lbl">Відновлення пароля</div>
+        <p class="hint" id="recState"></p>
+        <button class="small alt" id="recMake" type="button">Створити код відновлення</button>
+      </div>
+      <form class="accBox" id="pwForm" autocomplete="off">
+        <label for="newPw">Змінити пароль</label>
+        <div class="row"><input type="password" id="newPw" autocomplete="new-password" placeholder="Новий пароль" maxlength="72"><button class="small" type="submit">Змінити</button></div>
+        <p class="err" id="pwErr" role="alert"></p>
+      </form>
+      <button class="danger" id="logout" type="button">Вийти з акаунта</button>
+    </div>
     <div class="ver"></div>
+    <nav id="tabbar" aria-label="Розділи">
+      <button type="button" id="tabBtnChats" aria-selected="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>Чати</button>
+      <button type="button" id="tabBtnAcc" aria-selected="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Акаунт</button>
+    </nav>
   </aside>
 
   <main id="main">
@@ -275,6 +349,7 @@
     <section id="chatView" hidden>
       <div class="bar">
         <button class="back" id="backChat" type="button" aria-label="Назад">‹</button>
+        <div class="avatar xs" id="chatAva"></div>
         <div class="title" id="chatTitle"></div>
         <button class="iconbtn" id="chatCall" type="button" aria-label="Голосовий дзвінок">📞</button>
         <button class="iconbtn" id="chatVideo" type="button" aria-label="Відеодзвінок">📹</button>
@@ -426,6 +501,139 @@
   });
   $("#logout").onclick = async function () { await sb.auth.signOut(); };
 
+  /* ---------- Фото, акаунт, вкладки ---------- */
+  function avaUrl(id, ver) { return SUPABASE_URL + "/storage/v1/object/public/avatars/" + id + ".jpg?v=" + encodeURIComponent(ver); }
+  function fillAvatar(node, name, id, ver) {
+    var key = name + "|" + id + "|" + (ver || "");
+    if (node.dataset.k === key) return;
+    node.dataset.k = key; node.textContent = ""; node.style.setProperty("--h", hue(name || "?"));
+    var letter = (name || "?").charAt(0).toUpperCase();
+    if (!ver) { node.textContent = letter; return; }
+    var img = document.createElement("img"); img.alt = "";
+    img.onerror = function () { node.textContent = letter; };
+    img.src = avaUrl(id, ver);
+    node.appendChild(img);
+  }
+  function renderMe() {
+    if (!me) return;
+    $("#meName").textContent = me.name;
+    fillAvatar($("#meAva"), me.name, me.id, me.ava);
+    fillAvatar($("#accAva"), me.name, me.id, me.ava);
+    $("#accLogin").textContent = me.login || "";
+    $("#avaDel").hidden = !me.ava;
+    $("#recState").textContent = me.hasRec
+      ? "Код відновлення створено ✓. Якщо забудеш пароль, на екрані входу натисни «Забув пароль?»."
+      : "Код відновлення ще не створено. Він знадобиться, якщо забудеш пароль.";
+    $("#recMake").textContent = me.hasRec ? "Створити новий код" : "Створити код відновлення";
+  }
+  function refreshChatHead() {
+    if (view !== "chat") return;
+    var c = chatById(activeId); if (!c) return;
+    $("#chatTitle").textContent = c.otherName;
+    fillAvatar($("#chatAva"), c.otherName, c.otherId, c.otherAva);
+  }
+  function showTab(t) {
+    var acc = t === "acc";
+    $("#tabChats").hidden = acc; $("#tabAccount").hidden = !acc;
+    $("#tabBtnChats").setAttribute("aria-selected", String(!acc));
+    $("#tabBtnAcc").setAttribute("aria-selected", String(acc));
+    if (acc && me) { renderMe(); $("#nickInput").value = me.name; $("#nickErr").textContent = ""; $("#pwErr").textContent = ""; $("#avaMsg").textContent = ""; }
+  }
+  $("#tabBtnChats").onclick = function () { showTab("chats"); };
+  $("#tabBtnAcc").onclick = function () { showTab("acc"); };
+
+  $("#avaPick").onclick = function () { $("#avaInput").click(); };
+  $("#avaInput").addEventListener("change", async function (e) {
+    var f = e.target.files && e.target.files[0]; e.target.value = "";
+    if (!f || !me) return;
+    var msg = $("#avaMsg"); msg.textContent = "Завантажую…";
+    try {
+      if (!/^image\//.test(f.type || "")) throw new Error("Обери картинку.");
+      var bmp = await loadBitmap(f), w = bmp.width, h = bmp.height, side = Math.min(w, h), SZ = 256;
+      var cv = document.createElement("canvas"); cv.width = SZ; cv.height = SZ;
+      var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, SZ, SZ);
+      cx.drawImage(bmp, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SZ, SZ);
+      var blob = await new Promise(function (r) { cv.toBlob(r, "image/jpeg", 0.85); });
+      if (!blob) throw new Error("Не вдалось обробити фото.");
+      var up = await sb.storage.from("avatars").upload(me.id + ".jpg", blob, { contentType: "image/jpeg", upsert: true, cacheControl: "3600" });
+      if (up.error) throw up.error;
+      var ver = String(Date.now());
+      var r = await sb.rpc("set_avatar", { p_ver: ver });
+      if (r.error) throw r.error;
+      me.ava = ver; renderMe(); msg.textContent = "Фото змінено ✓";
+    } catch (ex) { console.error(ex); msg.textContent = "Не вийшло: " + errText(ex); }
+  });
+  $("#avaDel").onclick = async function () {
+    if (!me) return;
+    var r = await sb.rpc("set_avatar", { p_ver: "" });
+    if (r.error) { $("#avaMsg").textContent = "Не вийшло: " + errText(r.error); return; }
+    sb.storage.from("avatars").remove([me.id + ".jpg"]).then(function () {}, function () {});
+    me.ava = null; renderMe(); $("#avaMsg").textContent = "Фото прибрано.";
+  };
+
+  $("#nickForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var n = $("#nickInput").value.trim(), err = $("#nickErr"); err.textContent = "";
+    if (n.length < 2 || n.length > 20) { err.textContent = "Нік: від 2 до 20 символів."; return; }
+    var r = await sb.rpc("set_nick", { p_nick: n });
+    if (r.error) { err.textContent = errText(r.error).indexOf("bad_nick") > -1 ? "Нік: від 2 до 20 символів." : "Не вийшло: " + errText(r.error); return; }
+    me.name = r.data || n; renderMe(); toast("Нік збережено");
+  });
+
+  $("#pwForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var v = $("#newPw").value, err = $("#pwErr"); err.textContent = "";
+    if (v.length < 6) { err.textContent = "Пароль: від 6 символів."; return; }
+    var r = await sb.auth.updateUser({ password: v });
+    if (r.error) { err.textContent = "Не вийшло: " + errText(r.error); return; }
+    $("#newPw").value = ""; toast("Пароль змінено");
+  });
+
+  $("#recMake").onclick = async function () {
+    if (me.hasRec && !confirm("Старий код перестане працювати. Створити новий?")) return;
+    var r = await sb.rpc("make_recovery_code");
+    if (r.error) { toast("Не вийшло: " + errText(r.error)); return; }
+    var code = r.data; me.hasRec = true; renderMe();
+    openModal("code");
+    var sheet = $("#sheet"); sheet.textContent = "";
+    sheet.appendChild(el("h2", null, "Твій код відновлення"));
+    sheet.appendChild(el("p", "hint", "Збережи його зараз: зроби скриншот або запиши в нотатки. Далі він не показується. З ним можна задати новий пароль, якщо забудеш свій."));
+    sheet.appendChild(el("div", "recCode", code));
+    var row = el("div", "row"), cp = el("button", "small", "Скопіювати"), ok = el("button", "small alt", "Готово");
+    cp.type = ok.type = "button";
+    cp.onclick = function () { (navigator.clipboard ? navigator.clipboard.writeText(code) : Promise.reject()).then(function () { toast("Скопійовано"); }, function () { toast("Виділи код і скопіюй вручну"); }); };
+    ok.onclick = closeModal;
+    row.appendChild(cp); row.appendChild(ok); sheet.appendChild(row);
+  };
+
+  /* Забув пароль */
+  function recMode(on) {
+    $("#recForm").hidden = !on; $("#authForm").hidden = on; $("#forgot").hidden = on; document.querySelector("#auth .tabs").hidden = on;
+    $("#recErr").textContent = "";
+    if (on) { $("#recLogin").value = $("#username").value.trim(); }
+  }
+  $("#forgot").onclick = function () { recMode(true); };
+  $("#recBack").onclick = function () { recMode(false); };
+  $("#recForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    var login = $("#recLogin").value.trim().toLowerCase(), code = $("#recCode").value.trim(), pw = $("#recPass").value;
+    var err = $("#recErr"); err.textContent = "";
+    if (!login || !code) { err.textContent = "Введи логін і код відновлення."; return; }
+    if (pw.length < 6) { err.textContent = "Новий пароль: від 6 символів."; return; }
+    var btn = $("#recBtn"); btn.disabled = true;
+    var r = await sb.rpc("reset_password", { p_login: login, p_code: code, p_new: pw });
+    btn.disabled = false;
+    if (r.error) { err.textContent = "Не вийшло: " + errText(r.error); return; }
+    if (r.data === "ok") {
+      $("#recCode").value = ""; $("#recPass").value = ""; recMode(false); setAuthMode("login");
+      $("#username").value = login; $("#password").value = "";
+      $("#authErr").textContent = "Пароль змінено. Тепер увійди з новим паролем.";
+      return;
+    }
+    err.textContent = r.data === "locked" ? "Забагато спроб. Спробуй за годину." :
+      r.data === "short" ? "Новий пароль: від 6 символів." : "Невірний логін або код.";
+  });
+
   /* ---------- Екрани ---------- */
   function showView(v) {
     view = v;
@@ -473,16 +681,19 @@
     }
     var p = r.data;
     me.code = p.code; $("#myCode").textContent = p.code; setupProblem(false);
+    if (p.username) me.name = p.username;
+    me.ava = p.avatar_ver || null; me.hasRec = !!p.has_recovery;
+    renderMe();
     return true;
   }
   async function loadChats() {
-    var r = await sb.from("chats").select("id,user_a,user_b,name_a,name_b").order("id", { ascending: false });
+    var r = await sb.from("chats").select("id,user_a,user_b,name_a,name_b,ava_a,ava_b").order("id", { ascending: false });
     if (r.error) return;
     chats = r.data.map(function (c) {
       var mineA = c.user_a === me.id;
-      return { id: c.id, otherId: mineA ? c.user_b : c.user_a, otherName: mineA ? c.name_b : c.name_a };
+      return { id: c.id, otherId: mineA ? c.user_b : c.user_a, otherName: mineA ? c.name_b : c.name_a, otherAva: (mineA ? c.ava_b : c.ava_a) || null };
     });
-    renderChatList();
+    renderChatList(); refreshChatHead();
     if (view === "games") renderGames();
   }
   function renderChatList() {
@@ -491,7 +702,7 @@
     chats.forEach(function (c) {
       var b = el("button", "chatItem" + (c.id === activeId && view === "chat" ? " active" : ""));
       b.type = "button";
-      var av = el("div", "avatar", c.otherName.charAt(0).toUpperCase()); av.style.setProperty("--h", hue(c.otherName));
+      var av = el("div", "avatar"); fillAvatar(av, c.otherName, c.otherId, c.otherAva);
       b.appendChild(av); b.appendChild(el("div", "nm", c.otherName));
       if (unread.has(c.id)) b.appendChild(el("span", "badge"));
       b.onclick = function () { openChat(c.id); };
@@ -525,7 +736,7 @@
     var token = ++loadToken;
     activeId = id; unread.delete(id);
     messages = []; seen = new Set(); game = null; rps = null;
-    $("#chatTitle").textContent = c.otherName;
+    $("#chatTitle").textContent = c.otherName; fillAvatar($("#chatAva"), c.otherName, c.otherId, c.otherAva);
     $("#feed").textContent = ""; $("#gameChip").hidden = true;
     showView("chat");
     var r = await sb.from("messages").select(MSG_COLS)
@@ -1298,7 +1509,7 @@
     v.classList.toggle("voice", !call.video);
     v.classList.toggle("vid", !!call.video);
     v.classList.toggle("live", call.state === "active");
-    var av = $("#callAvatar"); av.textContent = call.name.charAt(0).toUpperCase(); av.style.setProperty("--h", hue(call.name));
+    var av = $("#callAvatar"), cc = chatById(call.chatId); fillAvatar(av, call.name, call.otherId, cc && cc.otherAva);
     $("#callName").textContent = call.name;
     renderCallStatus();
     var box = $("#callBtns"); box.textContent = "";
@@ -1596,8 +1807,8 @@
     if (startedFor === session.user.id) return;
     startedFor = session.user.id;
     var meta = session.user.user_metadata || {};
-    me = { id: session.user.id, name: meta.username || (session.user.email || "").split("@")[0], code: "" };
-    $("#meName").textContent = me.name;
+    me = { id: session.user.id, name: meta.username || (session.user.email || "").split("@")[0], code: "", login: (session.user.email || "").split("@")[0], ava: null, hasRec: false };
+    renderMe(); showTab("chats");
     $("#auth").hidden = true; $("#app").hidden = false;
     setStatus(false, "Підключення…");
     goHome();
@@ -1616,6 +1827,8 @@
     $("#app").hidden = true; $("#auth").hidden = false;
     $("#password").value = ""; $("#myCode").textContent = "········";
     $("#feed").textContent = ""; $("#chatList").textContent = "";
+    ["#meAva", "#accAva", "#chatAva"].forEach(function (q) { var n = $(q); n.textContent = ""; delete n.dataset.k; });
+    recMode(false);
   }
   sb.auth.onAuthStateChange(function (_ev, session) {
     if (session) setTimeout(function () { startApp(session); }, 0); else stopApp();
