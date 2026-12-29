@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>ШІ-команда</title>
+<meta name="claude:search" content="Чат із кількома безкоштовними ШІ-помічниками (Google Gemini, Groq, OpenRouter). Додаєш свої ключі API, і в режимі «Команда» всі ШІ відповідають разом, а головний складає одну найкращу відповідь. Темний і світлий вигляд, для телефона. Схоже на чат-бот або мультимодельного асистента.">
+<style>
+  :root { --bg:#eef3f2; --surface:#fff; --soft:#e3eeec; --ink:#14201e; --muted:#5b6b68; --line:#d5e0de; --accent:#0f766e; --accent-ink:#fff; --me:#0f766e; --me-ink:#fff; --bot:#fff; --danger:#b42318; --ok:#1a7f4b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#111918; --surface:#1a2523; --soft:#22312e; --ink:#e7f0ee; --muted:#9bb0ac; --line:#2c3b38; --accent:#2dd4bf; --accent-ink:#06201c; --bot:#1f2c29; --danger:#ff8a7a; --ok:#5fd39a; } }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; }
+  button, input, textarea { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+  a { color: var(--accent); }
+  header { display: flex; align-items: center; gap: 8px; padding: calc(10px + env(safe-area-inset-top)) 12px 10px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; font-size: 1.05rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ghost { border: 1px solid var(--line); background: transparent; border-radius: 8px; padding: 7px 11px; text-decoration: none; color: var(--ink); white-space: nowrap; }
+  .add { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 700; }
+  #modes { display: flex; gap: 6px; padding: 8px 12px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .chip { flex: none; border: 1px solid var(--line); background: transparent; border-radius: 99px; padding: 6px 12px; font-size: .88rem; font-weight: 600; color: var(--muted); }
+  .chip[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  #feed { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .msg { max-width: 88%; padding: 9px 13px; border-radius: 16px; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .msg.me { align-self: flex-end; background: var(--me); color: var(--me-ink); border-bottom-right-radius: 5px; }
+  .msg.bot { align-self: flex-start; background: var(--bot); border: 1px solid var(--line); border-bottom-left-radius: 5px; }
+  .msg.err { align-self: stretch; max-width: none; background: transparent; border: 1px solid var(--danger); color: var(--danger); font-size: .92rem; }
+  .who { display: block; font-size: .72rem; font-weight: 700; color: var(--muted); margin-bottom: 2px; text-transform: uppercase; letter-spacing: .04em; }
+  details { margin-top: 8px; font-size: .88rem; border-top: 1px dashed var(--line); padding-top: 6px; }
+  summary { cursor: pointer; color: var(--muted); font-weight: 600; }
+  details .d { margin-top: 6px; padding: 7px 9px; border-radius: 10px; background: var(--soft); }
+  .hello { margin: auto; text-align: center; color: var(--muted); max-width: 310px; }
+  form#composer { display: flex; gap: 8px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--line); }
+  textarea { flex: 1; resize: none; max-height: 140px; padding: 11px 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); outline: none; }
+  #send { width: 46px; height: 46px; flex: none; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-size: 1.3rem; }
+  #send[disabled] { opacity: .5; }
+  .dots span { display: inline-block; width: 7px; height: 7px; margin: 0 2px; border-radius: 50%; background: var(--muted); animation: b 1s infinite; }
+  .dots span:nth-child(2) { animation-delay: .15s; } .dots span:nth-child(3) { animation-delay: .3s; }
+  @keyframes b { 0%, 60%, 100% { opacity: .25; } 30% { opacity: 1; } }
+  .sheet { position: fixed; inset: 0; background: var(--bg); overflow-y: auto; padding: calc(14px + env(safe-area-inset-top)) 14px 28px; z-index: 5; }
+  .wrap { max-width: 480px; margin: 0 auto; }
+  .wrap h2 { margin: 0; }
+  .top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 2px; font-size: 1rem; display: flex; justify-content: space-between; gap: 8px; }
+  .st { font-size: .8rem; font-weight: 700; color: var(--muted); } .st.on { color: var(--ok); }
+  .card p, .note { color: var(--muted); font-size: .85rem; margin: 4px 0; }
+  label { display: block; font-weight: 600; font-size: .8rem; margin: 10px 0 4px; }
+  input[type=password], input[type=text] { width: 100%; padding: 11px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); outline: none; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .btn { padding: 9px 13px; border: 0; border-radius: 9px; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+  .btn.alt { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+  .btn.del { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+  .msgline { font-size: .85rem; min-height: 1.2em; margin: 8px 0 0; } .msgline.bad { color: var(--danger); } .msgline.good { color: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <a class="ghost" href="../" aria-label="Назад до месенджера">‹</a>
+  <h1>ШІ-команда</h1>
+  <button class="ghost add" id="addAi" type="button">＋ Додати ШІ</button>
+  <button class="ghost" id="clear" type="button" aria-label="Очистити розмову">🗑</button>
+  <button class="ghost" id="acct" type="button" aria-label="Акаунт">👤</button>
+</header>
+<div id="modes" role="group" aria-label="Режим"></div>
+<div id="feed" aria-live="polite"></div>
+<form id="composer" autocomplete="off">
+  <textarea id="text" rows="1" placeholder="Напиши питання…" aria-label="Повідомлення"></textarea>
+  <button id="send" type="submit" aria-label="Надіслати">➤</button>
+</form>
+
+<section class="sheet" id="sheetAi" hidden>
+  <div class="wrap">
+    <div class="top"><h2>Додати ШІ</h2><button class="btn alt" id="closeAi" type="button">Готово</button></div>
+    <p class="note">Підключи до трьох ШІ. Коли їх кілька, у режимі «Команда» вони відповідають усі разом, а головний складає одну найкращу відповідь. Ключі зберігаються <b>лише на цьому телефоні</b>: вони не потрапляють ні в Supabase, ні в код.</p>
+    <div id="provList"></div>
+  </div>
+</section>
+
+<section class="sheet" id="sheetAcc" hidden>
+  <div class="wrap">
+    <div class="top"><h2>Акаунт</h2><button class="btn alt" id="closeAcc" type="button">Готово</button></div>
+    <div class="card" id="accOut">
+      <h3>Увійти</h3>
+      <p>Це той самий акаунт, що в месенджері. Тоді історія розмов із ШІ збережеться й буде на всіх твоїх пристроях.</p>
+      <label for="lg">Логін</label><input type="text" id="lg" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20">
+      <label for="pw">Пароль</label><input type="password" id="pw" autocomplete="current-password" maxlength="72">
+      <div class="row"><button class="btn" id="doLogin" type="button">Увійти</button><button class="btn alt" id="doSignup" type="button">Створити акаунт</button></div>
+      <p class="msgline" id="accMsg" role="alert"></p>
+    </div>
+    <div class="card" id="accIn" hidden>
+      <h3>Ти увійшов</h3>
+      <p id="accWho"></p>
+      <div class="row"><button class="btn alt" id="doLogout" type="button">Вийти</button></div>
+    </div>
+    <p class="note">Без акаунта все теж працює, але історія зберігається тільки до закриття сторінки.</p>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (q) { return document.querySelector(q); };
+  var SUPABASE_URL = "https://ijlrfpynmuisiqpjecsm.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_qAaoDxwyOiET2Yi4S7zvJQ_pwx8thYI";   // публічний ключ, так задумано
+  var SYSTEM = "Ти дружній помічник. Відповідай мовою користувача (за замовчуванням українською), коротко, зрозуміло й по суті. Не вигадуй фактів: якщо не знаєш, так і скажи.";
+  var PROVS = {
+    gemini: { name: "Google Gemini", url: "https://aistudio.google.com/apikey", host: "aistudio.google.com", model: "gemini-2.5-flash", tip: "Google AI Studio → Get API key → Create API key." },
+    groq: { name: "Groq", url: "https://console.groq.com/keys", host: "console.groq.com", model: "llama-3.3-70b-versatile", base: "https://api.groq.com/openai/v1", tip: "Groq Console → API Keys → Create API Key." },
+    openrouter: { name: "OpenRouter", url: "https://openrouter.ai/keys", host: "openrouter.ai", model: "meta-llama/llama-3.3-70b-instruct:free", base: "https://openrouter.ai/api/v1", tip: "OpenRouter → Keys → Create Key. Модель має закінчуватись на :free." }
+  };
+  var ORDER = ["gemini", "groq", "openrouter"];
+  var history = [];      // { role: "user" | "assistant", text }
+  var busy = false, sb = null, user = null;
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function keys() { try { return JSON.parse(lsGet("ai_keys") || "{}") || {}; } catch (e) { return {}; } }
+  function saveKeys(o) { lsSet("ai_keys", JSON.stringify(o)); }
+  function connected() { var k = keys(); return ORDER.filter(function (id) { return k[id] && k[id].key; }); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+  /* ---------- виклики до ШІ ---------- */
+  function errText(status, data, pname) {
+    var m = (data && data.error && (data.error.message || data.error)) || "";
+    if (typeof m !== "string") m = JSON.stringify(m);
+    if (status === 400 && /API key|api_key/i.test(m)) return pname + ": ключ не підійшов. Скопіюй його повністю.";
+    if (status === 401 || status === 403) return pname + ": ключ не працює або немає доступу.";
+    if (status === 404) return pname + ": такої моделі немає. Змінь назву моделі в «Додати ШІ».";
+    if (status === 429) return pname + ": забагато запитів або вичерпано безкоштовний ліміт. Зачекай трохи.";
+    if (status >= 500) return pname + ": сервіс тимчасово не відповідає.";
+    return pname + ": помилка " + status + (m ? " — " + m.slice(0, 160) : "");
+  }
+  async function call(id, msgs, system) {
+    var cfg = keys()[id], P = PROVS[id], model = cfg.model || P.model, r;
+    var ctl = new AbortController(), timer = setTimeout(function () { ctl.abort(); }, 60000);
+    try {
+      if (id === "gemini") {
+        r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+          method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-goog-api-key": cfg.key },
+          body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] },
+            contents: msgs.map(function (m) { return { role: m.role === "assistant" ? "model" : "user", parts: [{ text: m.text }] }; }) }) });
+      } else {
+        var all = [{ role: "system", content: system }].concat(msgs.map(function (m) { return { role: m.role, content: m.text }; }));
+        r = await fetch(P.base + "/chat/completions", { method: "POST", signal: ctl.signal,
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + cfg.key },
+          body: JSON.stringify({ model: model, messages: all }) });
+      }
+    } catch (e) {
+      clearTimeout(timer);
+      throw new Error(P.name + ": " + (e && e.name === "AbortError" ? "не відповів вчасно." : "немає зв’язку з інтернетом."));
+    }
+    clearTimeout(timer);
+    var data = null; try { data = await r.json(); } catch (e) {}
+    if (!r.ok) throw new Error(errText(r.status, data, P.name));
+    var text = "";
+    if (id === "gemini") {
+      var c = data && data.candidates && data.candidates[0];
+      text = c && c.content && c.content.parts ? c.content.parts.map(function (p) { return p.text || ""; }).join("") : "";
+      if (!text && data && data.promptFeedback && data.promptFeedback.blockReason) throw new Error(P.name + ": запит заблоковано фільтром безпеки.");
+    } else {
+      var ch = data && data.choices && data.choices[0];
+      text = ch && ch.message && ch.message.content || "";
+    }
+    if (!text) throw new Error(P.name + ": порожня відповідь.");
+    return text.trim();
+  }
+
+  /* ---------- «Команда» ---------- */
+  function synthPrompt(q, drafts) {
+    var s = "Питання користувача:\n" + q + "\n\nЧернетки відповідей від колег-ШІ:\n";
+    drafts.forEach(function (d, i) { s += "\n--- Чернетка " + (i + 1) + " (" + PROVS[d.id].name + ") ---\n" + d.text + "\n"; });
+    s += "\nЗапиши ОДНУ найкращу відповідь для користувача: об’єднай правильне з чернеток, виправ помилки й суперечності, прибери повтори. Не згадуй чернетки й колег. Відповідай мовою користувача.";
+    return s;
+  }
+  async function ask(q, mode) {
+    var ids = connected();
+    if (!ids.length) throw new Error("NO_AI");
+    if (mode !== "team" && ids.indexOf(mode) >= 0) ids = [mode];
+    var ctx = history.slice(0, -1);   // без поточного питання
+    if (ids.length === 1) {
+      var t = await call(ids[0], history, SYSTEM);
+      return { text: t, who: PROVS[ids[0]].name, drafts: [], errors: [] };
+    }
+    var res = await Promise.allSettled(ids.map(function (id) { return call(id, history, SYSTEM); }));
+    var drafts = [], errors = [];
+    res.forEach(function (r, i) { if (r.status === "fulfilled") drafts.push({ id: ids[i], text: r.value }); else errors.push(r.reason && r.reason.message || "помилка"); });
+    if (!drafts.length) throw new Error(errors.join("\n"));
+    if (drafts.length === 1) return { text: drafts[0].text, who: PROVS[drafts[0].id].name, drafts: [], errors: errors };
+    var head = drafts[0];   // головний: перший за порядком серед тих, що відповіли
+    try {
+      var final = await call(head.id, ctx.concat([{ role: "user", text: synthPrompt(q, drafts) }]), SYSTEM);
+      return { text: final, who: "Команда (" + drafts.length + " ШІ)", drafts: drafts, errors: errors };
+    } catch (e) {
+      errors.push("Підсумок: " + e.message);
+      return { text: head.text, who: PROVS[head.id].name + " (підсумок не вдався)", drafts: drafts, errors: errors };
+    }
+  }
+
+  /* ---------- екран ---------- */
+  function bubble(cls, text) {
+    var d = el("div", "msg " + cls); if (text != null) d.textContent = text;
+    var f = $("#feed"), h = f.querySelector(".hello"); if (h) h.remove();
+    f.appendChild(d); f.scrollTop = f.scrollHeight; return d;
+  }
+  function botBubble(text, who, drafts) {
+    var d = bubble("bot", null);
+    if (who) d.appendChild(el("span", "who", who));
+    d.appendChild(document.createTextNode(text));
+    if (drafts && drafts.length) {
+      var det = el("details"), sm = el("summary", null, "Відповіді команди (" + drafts.length + ")");
+      det.appendChild(sm);
+      drafts.forEach(function (x) { var b = el("div", "d"); b.appendChild(el("span", "who", PROVS[x.id].name)); b.appendChild(document.createTextNode(x.text)); det.appendChild(b); });
+      d.appendChild(det);
+    }
+    return d;
+  }
+  function hello() {
+    var f = $("#feed"); f.textContent = "";
+    var n = connected().length;
+    f.appendChild(el("div", "hello", n ? "Привіт! Постав будь-яке питання." + (n > 1 ? " У режимі «Команда» відповідають усі " + n + " підключені ШІ." : "")
+      : "Щоб почати, натисни «＋ Додати ШІ» і встав хоча б один безкоштовний ключ."));
+  }
+  function getMode() { return lsGet("ai_mode") || "team"; }
+  function renderModes() {
+    var box = $("#modes"); box.textContent = ""; var ids = connected(), cur = getMode();
+    if (ids.length > 1 && cur !== "team" && ids.indexOf(cur) < 0) cur = "team";
+    if (ids.length < 2) { box.hidden = true; return; }
+    box.hidden = false;
+    [["team", "🤝 Команда"]].concat(ids.map(function (id) { return [id, PROVS[id].name]; })).forEach(function (m) {
+      var b = el("button", "chip", m[1]); b.type = "button"; b.setAttribute("aria-pressed", String(cur === m[0]));
+      b.onclick = function () { lsSet("ai_mode", m[0]); renderModes(); }; box.appendChild(b);
+    });
+  }
+
+  $("#composer").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    if (busy) return;
+    var q = $("#text").value.trim(); if (!q) return;
+    if (!connected().length) { openAi(); return; }
+    $("#text").value = ""; grow();
+    history.push({ role: "user", text: q }); bubble("me", q);
+    busy = true; $("#send").disabled = true;
+    var wait = bubble("bot", ""); wait.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+    var mode = getMode();
+    try {
+      var out = await ask(q, mode);
+      wait.remove(); botBubble(out.text, connected().length > 1 ? out.who : "", out.drafts);
+      history.push({ role: "assistant", text: out.text });
+      out.errors.forEach(function (m) { bubble("err", m); });
+      saveRemote(q, out.text, mode);
+    } catch (ex) {
+      history.pop(); wait.remove();
+      bubble("err", ex.message === "NO_AI" ? "Спершу додай ШІ." : ex.message);
+    }
+    busy = false; $("#send").disabled = false; $("#feed").scrollTop = $("#feed").scrollHeight;
+  });
+  function grow() { var t = $("#text"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 140) + "px"; }
+  $("#text").addEventListener("input", grow);
+  $("#text").addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && !e.shiftKey && window.matchMedia("(hover: hover)").matches) { e.preventDefault(); $("#composer").requestSubmit(); }
+  });
+
+  /* ---------- «Додати ШІ» ---------- */
+  function renderProviders() {
+    var box = $("#provList"); box.textContent = ""; var k = keys();
+    ORDER.forEach(function (id) {
+      var P = PROVS[id], cfg = k[id] || {}, card = el("div", "card");
+      var h = el("h3"); h.appendChild(el("span", null, P.name));
+      var st = el("span", "st" + (cfg.key ? " on" : ""), cfg.key ? "✓ підключено" : "не підключено"); h.appendChild(st); card.appendChild(h);
+      var p = el("p"); p.appendChild(document.createTextNode(P.tip + " "));
+      var a = el("a", null, P.host); a.href = P.url; a.target = "_blank"; a.rel = "noopener"; p.appendChild(a); card.appendChild(p);
+      var l1 = el("label", null, "Ключ API"); var ki = document.createElement("input"); ki.type = "password"; ki.autocomplete = "off"; ki.setAttribute("autocapitalize", "none"); ki.spellcheck = false; ki.value = cfg.key || ""; ki.placeholder = "Встав ключ сюди"; ki.id = "k_" + id; l1.htmlFor = ki.id;
+      var l2 = el("label", null, "Модель"); var mi = document.createElement("input"); mi.type = "text"; mi.setAttribute("autocapitalize", "none"); mi.spellcheck = false; mi.value = cfg.model || P.model; mi.id = "m_" + id; l2.htmlFor = mi.id;
+      card.appendChild(l1); card.appendChild(ki); card.appendChild(l2); card.appendChild(mi);
+      var msg = el("p", "msgline"); msg.setAttribute("role", "status");
+      var row = el("div", "row");
+      var save = el("button", "btn", "Зберегти і перевірити"); save.type = "button";
+      var del = el("button", "btn del", "Видалити"); del.type = "button";
+      save.onclick = async function () {
+        var key = ki.value.trim(), model = mi.value.trim() || P.model;
+        if (key.length < 15) { msg.className = "msgline bad"; msg.textContent = "Схоже, ключ неповний."; return; }
+        var all = keys(); all[id] = { key: key, model: model }; saveKeys(all);
+        msg.className = "msgline"; msg.textContent = "Перевіряю…"; save.disabled = true;
+        try { await call(id, [{ role: "user", text: "Відповідай одним словом: ок" }], "Відповідай коротко."); msg.className = "msgline good"; msg.textContent = "Працює ✓"; st.textContent = "✓ підключено"; st.className = "st on"; }
+        catch (ex) { msg.className = "msgline bad"; msg.textContent = ex.message + " (ключ збережено, перевір його)"; st.textContent = "✓ збережено"; st.className = "st on"; }
+        save.disabled = false; renderModes(); hello();
+      };
+      del.onclick = function () { var all = keys(); delete all[id]; saveKeys(all); ki.value = ""; msg.className = "msgline"; msg.textContent = "Видалено з цього телефона."; st.textContent = "не підключено"; st.className = "st"; renderModes(); };
+      row.appendChild(save); row.appendChild(del); card.appendChild(row); card.appendChild(msg); box.appendChild(card);
+    });
+  }
+  function openAi() { renderProviders(); $("#sheetAi").hidden = false; }
+  $("#addAi").onclick = openAi;
+  $("#closeAi").onclick = function () { $("#sheetAi").hidden = true; renderModes(); if (!history.length) hello(); };
+
+  /* ---------- акаунт і історія (Supabase) ---------- */
+  function renderAcc() {
+    $("#accOut").hidden = !!user; $("#accIn").hidden = !user;
+    if (user) $("#accWho").textContent = "Логін: " + (user.email || "").split("@")[0] + ". Історія розмов зберігається.";
+  }
+  $("#acct").onclick = function () { $("#accMsg").textContent = ""; renderAcc(); $("#sheetAcc").hidden = false; };
+  $("#closeAcc").onclick = function () { $("#sheetAcc").hidden = true; };
+  function authErr(e) {
+    var m = (e && e.message) || "";
+    if (/Invalid login/i.test(m)) return "Невірний логін або пароль.";
+    if (/already/i.test(m)) return "Такий логін уже існує. Натисни «Увійти».";
+    if (/at least|6/.test(m)) return "Пароль: від 6 символів.";
+    return "Не вийшло: " + m;
+  }
+  async function auth(signup) {
+    var lg = $("#lg").value.trim().toLowerCase(), pw = $("#pw").value, msg = $("#accMsg"); msg.className = "msgline bad"; msg.textContent = "";
+    if (!sb) { msg.textContent = "Немає зв’язку з сервером акаунтів."; return; }
+    if (!/^[a-z0-9_]{3,20}$/.test(lg)) { msg.textContent = "Логін: 3–20 символів, a–z, цифри або _."; return; }
+    if (pw.length < 6) { msg.textContent = "Пароль: від 6 символів."; return; }
+    var email = lg + "@friends-chat.app", r;
+    if (signup) r = await sb.auth.signUp({ email: email, password: pw, options: { data: { username: lg } } });
+    else r = await sb.auth.signInWithPassword({ email: email, password: pw });
+    if (r.error) { msg.textContent = authErr(r.error); return; }
+    $("#pw").value = ""; msg.className = "msgline good"; msg.textContent = "Готово ✓";
+    if (r.data && r.data.session) { user = r.data.session.user; renderAcc(); await loadRemote(); }
+  }
+  $("#doLogin").onclick = function () { auth(false); };
+  $("#doSignup").onclick = function () { auth(true); };
+  $("#doLogout").onclick = async function () { await sb.auth.signOut(); user = null; history = []; hello(); renderAcc(); $("#sheetAcc").hidden = true; };
+
+  async function loadRemote() {
+    if (!sb || !user) return;
+    var r = await sb.from("ai_messages").select("role,text").order("id", { ascending: false }).limit(60);
+    if (r.error) { console.warn("ai_messages:", r.error.message); return; }
+    history = r.data.reverse().map(function (m) { return { role: m.role, text: m.text }; });
+    var f = $("#feed"); f.textContent = "";
+    if (!history.length) { hello(); return; }
+    history.forEach(function (m) { if (m.role === "user") bubble("me", m.text); else botBubble(m.text, "", null); });
+  }
+  async function saveRemote(q, a, mode) {
+    if (!sb || !user) return;
+    var r = await sb.from("ai_messages").insert([{ role: "user", text: q.slice(0, 8000), mode: mode }, { role: "assistant", text: a.slice(0, 8000), mode: mode }]);
+    if (r.error) console.warn("save:", r.error.message);
+  }
+  $("#clear").onclick = async function () {
+    if (history.length && !confirm("Очистити розмову? Збережена історія теж видалиться.")) return;
+    history = []; hello();
+    if (sb && user) { var r = await sb.from("ai_messages").delete().eq("user_id", user.id); if (r.error) console.warn(r.error.message); }
+  };
+
+  /* ---------- старт ---------- */
+  hello(); renderModes();
+  try {
+    if (window.supabase) {
+      sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      sb.auth.getSession().then(function (r) {
+        if (r.data && r.data.session) { user = r.data.session.user; return loadRemote(); }
+      });
+    }
+  } catch (e) { console.warn(e); }
+  if (!connected().length) openAi();
+})();
+</script>
+</body>
+</html>
