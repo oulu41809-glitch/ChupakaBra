@@ -811,6 +811,7 @@
     send.disabled = false;
     if (r.error) { console.error(r.error); toast("Не надіслано: " + errText(r.error)); return; }
     t.value = ""; autosize(); addMessages([r.data]);
+    sb.functions.invoke("ring-push", { body: { chat_id: r.data.chat_id, type: "msg" } }).catch(function () {});
     t.focus({ preventScroll: true });
   });
 
@@ -948,6 +949,7 @@
         if (r.error) { console.error(r.error); toast("Не надіслано: " + errText(r.error)); continue; }
         if (sent === 0 && caption) { ta.value = ""; autosize(); }
         sent++; addMessages([r.data]);
+    sb.functions.invoke("ring-push", { body: { chat_id: r.data.chat_id, type: "msg" } }).catch(function () {});
       }
     } catch (e) { console.error(e); toast("Помилка: " + errText(e)); }
     uploading = false; setUp("");
