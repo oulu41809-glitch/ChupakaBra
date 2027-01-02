@@ -1,6 +1,6 @@
 // Мінімальний service worker: потрібен, щоб браузер дозволив "Установити застосунок".
 // Сторінка завжди береться з мережі; кеш лише на випадок відсутності інтернету.
-const CACHE = "chat-shell-v22b";
+const CACHE = "chat-shell-v23";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["./", "index.html", "icon-192.png"])).catch(() => {}));
   self.skipWaiting();
@@ -23,4 +23,16 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(() => caches.match(e.request))
   );
+});
+
+// Сповіщення про дзвінок
+self.addEventListener("push", function (e) {
+  var d = e.data ? e.data.json() : {};
+  e.waitUntil(self.registration.showNotification(d.title || "Наш чат", { body: d.body || "", icon: "icon-192.png" }));
+});
+self.addEventListener("notificationclick", function (e) {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (list) {
+    return list.length ? list[0].focus() : clients.openWindow("./");
+  }));
 });
